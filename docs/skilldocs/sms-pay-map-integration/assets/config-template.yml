@@ -1,0 +1,80 @@
+# 三块外部能力 Nacos 配置占位符模板（合并版）
+# 约定：
+#   1. 只写占位符或 ${ENV_VAR:...}，禁止提交真实 AK/SK、证书、密码、手机号；
+#   2. 按 profile 放入对应 namespace 的共享配置 application-${profile}.yml 或服务级配置；
+#   3. 控制台无法证明的项标注「以控制台为准 / 待确认」。
+
+# ============ 1. 阿里云短信（auth 读取） ============
+aliyun:
+  sms:
+    enabled: true
+    endpoint: dypnsapi.aliyuncs.com
+    access-key-id: ${ALIBABA_CLOUD_ACCESS_KEY_ID:<your-ak-id>}
+    access-key-secret: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET:<your-ak-secret>}
+    sign-name: <your-sms-sign-name>
+    template-param-min: 5
+    templates:
+      login: '<template-code-login>'
+      change-mobile: '<template-code-change-mobile>'
+      reset-password: '<template-code-reset-password>'
+      bind-mobile: '<template-code-bind-mobile>'
+      verify-mobile: '<template-code-verify-mobile>'
+
+# ============ 2. 微信支付 V3（业务服务读取） ============
+wechat:
+  pay:
+    enabled: false                 # 真实支付必须改为 true
+    mock-enabled: true             # 真实支付必须改为 false
+    app-id: ${WECHAT_PAY_APP_ID:<wx-app-id>}
+    mch-id: ${WECHAT_PAY_MCH_ID:<mch-id>}
+    api-v3-key: ${WECHAT_PAY_API_V3_KEY:<api-v3-key>}
+    merchant-serial-number: ${WECHAT_PAY_MCH_SERIAL_NO:<merchant-cert-serial>}
+    private-key-path: ${WECHAT_PAY_PRIVATE_KEY_PATH:/secure/path/apiclient_key.pem}
+    platform-cert-path: ${WECHAT_PAY_PLATFORM_CERT_PATH:/secure/path/wechatpay_platform_cert.pem}
+    notify-url: ${WECHAT_PAY_NOTIFY_URL:https://<gateway>/device/renewal/order/notify}
+
+# ============ 3. 运营商续费网关（业务服务读取） ============
+renewal:
+  operator:
+    cmcc:
+      enabled: false
+      base-url: https://api.iot.10086.cn
+      appid: ${CMCC_IOT_APPID:<cmcc-appid>}
+      password: ${CMCC_IOT_PASSWORD:<cmcc-password>}
+      main-commodity: 1
+      plan-codes: "1:1,2:3,3:5,4:7,5:7"
+    cucc:
+      enabled: false
+      base-url: https://gwapi.10646.cn/api
+      app-id: ${CUCC_IOT_APP_ID:<cucc-app-id>}
+      app-secret: ${CUCC_IOT_APP_SECRET:<cucc-app-secret>}
+      open-id: ${CUCC_IOT_OPEN_ID:<cucc-open-id>}
+      callback-url: ${CUCC_IOT_CALLBACK_URL:https://<domain>/<path>}
+      plan-codes: "<years:planCode,...>"
+  cache:
+    online-refresh-cron: "0 */2 * * * ?"
+    card-refresh-cron: "0 */30 * * * ?"
+
+# ============ 4. Gauss 轨迹数据源与遥测开关 ============
+spring:
+  datasource:
+    dynamic:
+      datasource:
+        gauss:
+          driver-class-name: org.postgresql.Driver
+          url: jdbc:postgresql://${GAUSS_HOST:<gauss-host>}:${GAUSS_PORT:8000}/${GAUSS_DB:<gauss-db>}?<params>
+          username: ${GAUSS_USER:<gauss-user>}
+          password: ${GAUSS_PASSWORD:<gauss-password>}
+
+<app>:
+  telemetry:
+    enabled: true
+
+# ============ 5. 网关白名单需同步放行的路径（security.ignore.whites） ============
+# security:
+#   ignore:
+#     whites:
+#       - /auth/app/sms/**
+#       - /device/renewal/order/notify
+#       - /monitor/**
+# 注意：AuthFilter 内置匿名列表与 Nacos security.ignore.whites 需同时包含对应路径。

@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>回归测试报告 · 示例云设备运营平台 · 2026-12-31</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --line:#e3e8f0; --text:#1c2733; --sub:#5f6c7f;
+    --blue:#2563eb; --blue-d:#1e3a8a; --blue-bg:#eaf1ff;
+    --pass:#0f9d58; --pass-bg:#e7f7ee; --fail:#c62828; --fail-bg:#fdecec;
+    --warn:#a86400; --warn-bg:#fff4e0; --block:#5b21b6; --block-bg:#f1ebff;
+    --mono:Consolas,"JetBrains Mono","Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:12px;background:#f1f4f9;border:1px solid #e4e9f2;border-radius:4px;padding:1px 5px;color:#24405f}
+  pre{margin:0;font-family:var(--mono);font-size:12px;line-height:1.6;overflow:auto}
+
+  /* top nav */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1240px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:14px}
+  .brand{font-weight:700;font-size:14px;white-space:nowrap;color:var(--blue-d);display:flex;align-items:center;gap:8px}
+  .brand i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--blue)}
+  .nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{white-space:nowrap;font-size:12.5px;color:var(--sub);padding:5px 10px;border-radius:6px}
+  .nav a:hover{background:var(--blue-bg);color:var(--blue);text-decoration:none}
+  .topbar .print-btn{white-space:nowrap;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:6px;padding:5px 10px;cursor:pointer}
+  .topbar .print-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 22px 70px}
+
+  /* hero */
+  .hero{background:linear-gradient(135deg,#162d5e 0%,#1d4ed8 60%,#3b82f6 100%);color:#fff;border-radius:16px;padding:28px 30px;display:flex;gap:24px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;box-shadow:0 10px 28px rgba(30,64,175,.18)}
+  .hero h1{margin:0 0 6px;font-size:24px;letter-spacing:.5px;font-weight:700}
+  .hero .sub{margin:0 0 14px;font-size:13px;opacity:.9}
+  .meta{display:flex;flex-wrap:wrap;gap:8px}
+  .meta span{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24)}
+  .hero-note{margin-top:12px;font-size:12px;opacity:.82}
+  .verdict{min-width:210px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:16px 18px;text-align:center}
+  .verdict .label{font-size:12px;opacity:.85;letter-spacing:1px}
+  .verdict .value{font-size:22px;font-weight:700;margin:4px 0 2px}
+  .verdict .hint{font-size:12px;opacity:.9}
+  .verdict .round{display:inline-block;margin-top:8px;padding:2px 9px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
+
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+  .card .k{font-size:12px;color:var(--sub)}
+  .card .v{font-size:24px;font-weight:700;margin-top:2px;color:var(--blue)}
+  .card .v.ok{color:var(--pass)}
+  .card .v.warn{color:var(--warn)}
+  .card .v.fail{color:var(--fail)}
+  .card .f{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .progress-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .progress{flex:1;min-width:220px;height:8px;border-radius:999px;background:#e9eef6;overflow:hidden;display:flex}
+  .progress .p{background:var(--pass);height:100%}
+  .progress .f{background:var(--fail);height:100%}
+  .progress-txt{font-size:12.5px;color:var(--sub);white-space:nowrap}
+  .fail-brief{font-size:12.5px;color:var(--fail);background:var(--fail-bg);border:1px solid #f6c9c9;border-radius:8px;padding:5px 10px}
+
+  /* sections */
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:20px;scroll-margin-top:74px}
+  section > h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+  section > h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:6px;background:var(--blue);color:#fff;font-size:12px;padding:0 6px}
+  section > .desc{color:var(--sub);font-size:12.5px;margin:0 0 14px}
+  h3{font-size:14px;margin:18px 0 8px;color:#243b58}
+
+  /* info grid */
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px}
+  .kv .item{display:flex;gap:8px;font-size:12.5px;border-bottom:1px dashed #e8edf5;padding-bottom:7px}
+  .kv .item b{color:var(--sub);font-weight:600;white-space:nowrap;min-width:88px}
+  .callout{border-left:3px solid var(--warn);background:var(--warn-bg);padding:9px 12px;border-radius:0 8px 8px 0;font-size:12.5px;color:#6b4a00;margin:12px 0 0}
+  .callout.info{border-color:var(--blue);background:var(--blue-bg);color:#1e3a8a}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+  .step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fcfdff;position:relative}
+  .step .st{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .step .st .idx{width:22px;height:22px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .step .st b{font-size:13.5px}
+  .step .st .ok{margin-left:auto}
+  .step p{margin:0 0 4px;font-size:12.5px;color:#3c4a5c}
+  .step .expect{font-size:12px;color:var(--sub)}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .chip{font-size:11px;padding:1px 7px;border-radius:5px;background:#eef2f8;color:#44536a;border:1px solid #e0e7f1;font-family:var(--mono)}
+  a.chip:hover{background:var(--blue-bg);color:var(--blue);border-color:#c7d8fb;text-decoration:none}
+
+  /* badges */
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+  .badge.pass{background:var(--pass-bg);color:var(--pass)}
+  .badge.fail{background:var(--fail-bg);color:var(--fail)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .badge.block{background:var(--block-bg);color:var(--block)}
+  .badge.info{background:var(--blue-bg);color:var(--blue)}
+
+  /* tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{background:#f7f9fc;color:var(--sub);font-weight:600;white-space:nowrap;position:relative}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafcff}
+  td.c,th.c{white-space:nowrap}
+  td.mono,th.mono{font-family:var(--mono);font-size:12px}
+  .actual{color:#26364a;font-family:var(--mono);font-size:11.5px;word-break:break-word}
+  .expect{font-family:var(--mono);font-size:11.5px;color:#3d4c61;word-break:break-word}
+  .muted{color:var(--sub)}
+
+  /* toolbar */
+  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .toolbar .sp{margin-left:auto;font-size:12px;color:var(--sub)}
+  .btn{font-size:12px;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:6px;padding:4px 11px;cursor:pointer}
+  .btn:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  .search{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:4px 9px;width:190px;outline:none;font-family:inherit}
+  .search:focus{border-color:var(--blue)}
+  .group-title{font-size:13px;font-weight:700;color:#243b58;margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+  .group-title small{font-weight:400;color:var(--sub);font-size:11.5px}
+
+  /* sql */
+  details.sql{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:#fcfdff}
+  details.sql > summary{cursor:pointer;padding:9px 12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;background:#f7f9fc;list-style:none}
+  details.sql > summary::-webkit-details-marker{display:none}
+  details.sql > summary::before{content:"▸";color:var(--blue);font-size:12px;transition:transform .15s}
+  details.sql[open] > summary::before{transform:rotate(90deg)}
+  details.sql > summary .tag{margin-left:auto;font-weight:400}
+  .sql-body{padding:12px 14px}
+  .sql-code{background:#0f1b2d;color:#d6e2f3;border-radius:8px;padding:10px 12px;position:relative}
+  .sql-code pre{color:#d6e2f3;white-space:pre-wrap;word-break:break-word}
+  .copy-btn{position:absolute;top:7px;right:8px;font-size:11px;background:rgba(255,255,255,.1);color:#cfe0f5;border:1px solid rgba(255,255,255,.22);border-radius:5px;padding:2px 8px;cursor:pointer}
+  .copy-btn:hover{background:rgba(255,255,255,.2)}
+  .result-note{font-size:11.5px;color:var(--sub);margin:7px 0 4px}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+  .tab-btn{border:none;background:none;font-size:13px;color:var(--sub);padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit}
+  .tab-btn:hover{color:var(--blue)}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* screenshot thumb */
+  .shot{width:92px}
+  .thumb{width:92px;height:56px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(135deg,#eef2f8,#dfe7f3);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#7b8aa0;position:relative;overflow:hidden}
+  .thumb::before{content:"";position:absolute;left:5px;top:5px;width:18px;height:6px;border-radius:2px;background:#c3d2e8}
+  .thumb::after{content:"";position:absolute;left:5px;top:15px;width:52px;height:4px;border-radius:2px;background:#cfdbec;box-shadow:0 6px 0 #cfdbec,0 12px 0 #cfdbec}
+  .thumb span{position:relative;z-index:1;margin-top:22px;font-family:var(--mono);font-size:9.5px}
+  .shot .shot-path{font-family:var(--mono);font-size:10px;color:#8a97a8;display:block;margin-top:3px;word-break:break-all}
+
+  /* defects */
+  .defect{border:1px solid var(--line);border-left:3px solid var(--fail);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fffcfc}
+  .defect.fixed{border-left-color:var(--pass);background:#fcfffd}
+  .defect .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .defect .dh b{font-size:13px}
+  .defect dl{margin:0;display:grid;grid-template-columns:78px 1fr;gap:4px 10px;font-size:12.5px}
+  .defect dt{color:var(--sub)}
+  .defect dd{margin:0}
+
+  /* risk */
+  .risk-list{margin:0;padding:0;list-style:none}
+  .risk-list li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .risk-list li:last-child{border-bottom:none}
+  .risk-list .rk{flex:0 0 64px}
+
+  footer{font-size:12px;color:var(--sub);text-align:center;margin-top:24px;line-height:1.9}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#111c2d;color:#fff;font-size:12px;padding:6px 14px;border-radius:999px;opacity:0;transition:all .2s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:760px){
+    .wrap{padding:14px 12px 50px}
+    .hero{padding:20px}
+    section{padding:16px 14px}
+    .kv{grid-template-columns:1fr}
+  }
+  @media print{
+    body{background:#fff;font-size:11.5px}
+    .topbar,.toolbar,.copy-btn,.toast{display:none!important}
+    .wrap{max-width:none;padding:0}
+    section{break-inside:avoid-page;border:none;box-shadow:none;padding:0 0 12px;margin-bottom:14px;border-bottom:1px solid #ddd;border-radius:0}
+    .hero{box-shadow:none;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .cards,.cards *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .tab-panel{display:block!important}
+    details.sql{break-inside:avoid}
+    details.sql > .sql-body{display:block!important}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><i></i>回归测试报告</div>
+    <nav class="nav">
+      <a href="#overview">总览</a>
+      <a href="#scope">范围与基线</a>
+      <a href="#flows">业务流程</a>
+      <a href="#evidence">接口落库</a>
+      <a href="#sql">验证 SQL</a>
+      <a href="#auth">鉴权矩阵</a>
+      <a href="#ui">UI 回归</a>
+      <a href="#defects">缺陷清单</a>
+      <a href="#risks">遗留风险</a>
+      <a href="#appendix">附录</a>
+    </nav>
+    <button class="print-btn" onclick="window.print()">打印 / 导出 PDF</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>示例云设备运营平台 · 回归测试报告</h1>
+      <p class="sub">版本 V2.4.0-rc3 &nbsp;|&nbsp; 回归范围：设备绑定、订单支付、售后退款、库存调拨与权限隔离（演示数据）</p>
+      <div class="meta">
+        <span>测试日期：2026-12-31</span>
+        <span>执行人：测试组</span>
+        <span>环境：测试环境 local-test</span>
+        <span>代码基线：release/2.4 @ 8f3c21d</span>
+        <span>报告类型：示例 / 模板演示</span>
+      </div>
+      <div class="hero-note">本报告使用演示数据展示通用回归测试报告结构；实际项目按同一结构替换数据即可。测试全程仅操作测试环境与测试数据。</div>
+    </div>
+    <div class="verdict">
+      <div class="label">总体结论</div>
+      <div class="value">有条件通过</div>
+      <div class="hint">61 / 62 项通过，1 项待修复</div>
+      <div class="round">第 2 轮回归</div>
+    </div>
+  </header>
+
+  <div class="cards" id="overview">
+    <div class="card"><div class="k">业务全流程</div><div class="v ok">6 / 6</div><div class="f">步骤全部通过</div></div>
+    <div class="card"><div class="k">接口 + 落库闭环</div><div class="v warn">31 / 32</div><div class="f">1 项失败：ORD-05</div></div>
+    <div class="card"><div class="k">登录与鉴权隔离</div><div class="v ok">12 / 12</div><div class="f">多端隔离与失效验证</div></div>
+    <div class="card"><div class="k">UI / 端到端回归</div><div class="v ok">18 / 18</div><div class="f">3 个端共 18 页</div></div>
+    <div class="card"><div class="k">验证 SQL</div><div class="v">4 条</div><div class="f">覆盖 4 个业务模块</div></div>
+    <div class="card"><div class="k">缺陷</div><div class="v warn">2 项</div><div class="f">已修复 1 · 待修复 1</div></div>
+  </div>
+
+  <div class="progress-box">
+    <div class="progress"><div class="p" style="width:98.4%"></div><div class="f" style="width:1.6%"></div></div>
+    <div class="progress-txt">通过率 98.4%（61/62）</div>
+    <div class="fail-brief">阻塞项：ORD-05 退款回调后订单退款状态未更新（缺陷 D-02，待修复）</div>
+  </div>
+
+  <section id="scope">
+    <h2><span class="no">一</span>范围与基线</h2>
+    <p class="desc">说明本轮回归覆盖什么、不覆盖什么，以及可复查的环境与数据基线。</p>
+    <div class="kv">
+      <div class="item"><b>改动影响面</b><span>订单退款回调处理器、库存出库校验、设备生命周期 Mapper、工作台看板统计 SQL、客户端页面 3 个</span></div>
+      <div class="item"><b>本轮覆盖</b><span>设备绑定激活、订单支付与退款、售后退货、库存调拨、多端登录与权限隔离、看板与列表</span></div>
+      <div class="item"><b>本轮不覆盖</b><span>性能压测、浏览器兼容性、安全渗透、真实第三方支付（使用模拟回调）</span></div>
+      <div class="item"><b>后端环境</b><span>gateway 8080 / auth 9200 / system 9201 / business 9202（测试环境）</span></div>
+      <div class="item"><b>数据库</b><span>MySQL 测试库 <code>demo_test</code>（只读查询复核落库，不修改生产）</span></div>
+      <div class="item"><b>前端 / 终端</b><span>Web 管理端：本地构建产物；小程序：开发者工具自动化会话 9421</span></div>
+      <div class="item"><b>测试数据前缀</b><span><code>REG-20261231-</code>（设备 SN、订单号、工单号、手机号统一使用）</span></div>
+      <div class="item"><b>外部依赖</b><span>支付回调、短信验证码使用测试模拟通道，相关用例已标注「模拟」</span></div>
+      <div class="item"><b>账号准备</b><span>管理员 / 受限运营 / 经销商 A、B / 客户端用户，口令从环境变量读取（已脱敏）</span></div>
+      <div class="item"><b>约束声明</b><span>未执行发版、部署或发布操作；未修改鉴权开关与白名单；未提交代码</span></div>
+    </div>
+    <div class="callout info">基线快照：回归前关键表行数已记录，回归后恢复临时配置并保留回归数据前缀便于清理；报告中的所有接口返回与落库值均来自本轮实际执行记录（演示数据）。</div>
+  </section>
+
+  <section id="flows">
+    <h2><span class="no">二</span>业务全流程步骤</h2>
+    <p class="desc">按业务流转顺序串联主链路，每步给出操作、预期落库与关联的接口/UI 用例编号，可跳转到对应证据。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="st"><span class="idx">1</span><b>多端登录与权限准备</b><span class="badge pass ok">PASS</span></div>
+        <p>管理员、经销商、客户端分别登录；获取令牌并确认角色与菜单权限。</p>
+        <div class="expect">预期：登录成功写入会话；跨端令牌互访被拒绝；低权限账号按钮与接口均受限。</div>
+        <div class="chips"><a class="chip" href="#auth">L-ADMIN</a><a class="chip" href="#auth">L-DEALER</a><a class="chip" href="#auth">L-CLIENT</a><a class="chip" href="#ui">UI-A-01</a><a class="chip" href="#ui">UI-C-01</a></div>
+      </div>
+      <div class="step">
+        <div class="st"><span class="idx">2</span><b>经销商扫码绑定并激活设备</b><span class="badge pass ok">PASS</span></div>
+        <p>扫码识别设备 SN → 预检 → 校验资格 → 提交绑定；设备进入已绑定状态。</p>
+        <div class="expect">预期：<code>t_device.activation_status=1</code>；生成绑定关系与生命周期节点 <code>DEVICE_BIND</code>。</div>
+        <div class="chips"><a class="chip" href="#evidence">DEV-01 ~ DEV-08</a><a class="chip" href="#ui">UI-D-02</a><a class="chip" href="#sql">SQL-DEV</a></div>
+      </div>
+      <div class="step">
+        <div class="st"><span class="idx">3</span><b>客户端下单并模拟支付</b><span class="badge pass ok">PASS</span></div>
+        <p>客户端选择套餐下单 → 发起支付 → 支付回调 → 订单变为待发货，钱包/流水一致。</p>
+        <div class="expect">预期：<code>t_order.pay_status=1</code>、<code>status=2</code>；支付流水 1 条且金额一致（模拟回调）。</div>
+        <div class="chips"><a class="chip" href="#evidence">ORD-01 ~ ORD-04</a><a class="chip" href="#ui">UI-C-03</a><a class="chip" href="#sql">SQL-ORD</a></div>
+      </div>
+      <div class="step">
+        <div class="st"><span class="idx">4</span><b>售后申请与退款回调</b><span class="badge fail ok">1 项失败</span></div>
+        <p>客户端发起退货 → 后台受理审核 → 触发退款回调 → 查看订单与售后状态。</p>
+        <div class="expect">预期：<code>t_order.refund_status=2</code>；实际回调后仍为 <code>0</code>，已记录缺陷 D-02（ORD-05）。</div>
+        <div class="chips"><a class="chip" href="#evidence">ORD-05</a><a class="chip" href="#evidence">TKT-01 ~ TKT-08</a><a class="chip" href="#ui">UI-A-04</a><a class="chip" href="#defects">D-02</a></div>
+      </div>
+      <div class="step">
+        <div class="st"><span class="idx">5</span><b>库存出库与跨节点调拨</b><span class="badge pass ok">PASS</span></div>
+        <p>管理员创建出库单 → 复核出库 → 调拨到经销商节点 → 调拨入库确认。</p>
+        <div class="expect">预期：库存扣减 2 台；设备状态 <code>2 流转中</code>；调拨记录与生命周期节点 <code>DEVICE_TRANSFER_IN</code> 写入。</div>
+        <div class="chips"><a class="chip" href="#evidence">STK-01 ~ STK-08</a><a class="chip" href="#ui">UI-A-05</a><a class="chip" href="#sql">SQL-STK</a></div>
+      </div>
+      <div class="step">
+        <div class="st"><span class="idx">6</span><b>看板与列表数据复核</b><span class="badge pass ok">PASS</span></div>
+        <p>管理端工作台、设备列表、订单列表、售后列表与导出文件逐页核对。</p>
+        <div class="expect">预期：看板数字与 SQL 汇总一致；列表条数符合数据范围；导出文件可打开且行数一致。</div>
+        <div class="chips"><a class="chip" href="#ui">UI-A-02</a><a class="chip" href="#ui">UI-A-06</a><a class="chip" href="#ui">UI-D-01</a><a class="chip" href="#ui">UI-C-05</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="evidence">
+    <h2><span class="no">三</span>接口 + 数据库落库闭环证据</h2>
+    <p class="desc">每条用例同时核对接口响应与数据库落库值；枚举值注明中文含义，实际列保留判定关键字段（演示数据已脱敏）。</p>
+    <div class="toolbar">
+      <button class="btn active" data-filter="all">全部 32</button>
+      <button class="btn" data-filter="pass">通过 31</button>
+      <button class="btn" data-filter="fail">失败 1</button>
+      <input class="search" id="evSearch" placeholder="搜索编号 / 检查项 / 字段…">
+      <span class="sp" id="evCount">显示 32 / 32 条</span>
+    </div>
+
+    <div class="group-title">设备绑定域 <small>DEV-01 ~ DEV-08 · 8 项 · 全部通过</small></div>
+    <div class="tbl-wrap">
+      <table class="ev-table">
+        <thead><tr><th class="c">编号</th><th>检查项（接口 / 动作）</th><th>预期（字段 = 值 / 表）</th><th>实际（响应 / 落库值）</th><th class="c">结果</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-01</td>
+            <td>扫码预检 <code>GET /api/device/scan/{sn}</code></td>
+            <td class="expect">code=200；device 存在；status=1 在库待售</td>
+            <td class="actual">{"code":200,"data":{"exists":true,"status":1,"model":"DEMO-V48"}}</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>SN 使用 REG-20261231-001</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-02</td>
+            <td>绑定资格校验</td>
+            <td class="expect">设备未绑定；当前账号为经销商 A；允许绑定</td>
+            <td class="actual">{"code":200,"data":{"bindable":true,"ownerNode":"dealer-A"}}</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-03</td>
+            <td>提交绑定 <code>POST /api/device/bind</code></td>
+            <td class="expect">t_device.activation_status=1 已激活；t_device_warranty 写入 1 行</td>
+            <td class="actual">响应 {"code":200,"data":{"bound":true}}；SQL：activation_status=1，warranty 行数=1</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-04</td>
+            <td>生命周期节点写入</td>
+            <td class="expect">t_device_lifecycle 新增 DEVICE_BIND；source=APP</td>
+            <td class="actual">SQL：node_code=DEVICE_BIND，source=APP，行数=1</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>与绑定同事务提交</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-05</td>
+            <td>重复提交绑定</td>
+            <td class="expect">业务拒绝（已绑定）；原绑定与生命周期不新增</td>
+            <td class="actual">{"code":400,"msg":"设备已绑定"}；SQL：绑定关系仍 1 行，生命周期仍 1 条</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>幂等校验</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-06</td>
+            <td>已激活设备再次扫码绑定</td>
+            <td class="expect">业务拒绝；activation_status 保持 1</td>
+            <td class="actual">{"code":409,"msg":"设备已激活"}；SQL：activation_status=1 未变化</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-07</td>
+            <td>设备详情数据核对</td>
+            <td class="expect">型号、电量、到期日、质保状态与数据库一致</td>
+            <td class="actual">{"model":"DEMO-V48","battery":86,"expireDate":"2027-12-31"}；与 SQL 查询一致</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>展示派生值由接口计算</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">DEV-08</td>
+            <td>设备列表 SN 筛选</td>
+            <td class="expect">按 SN 精确检索返回 1 条；count=1</td>
+            <td class="actual">{"code":200,"total":1}；SQL COUNT(*)=1</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="group-title">订单与支付域 <small>ORD-01 ~ ORD-08 · 8 项 · 通过 7 / 失败 1</small></div>
+    <div class="tbl-wrap">
+      <table class="ev-table">
+        <thead><tr><th class="c">编号</th><th>检查项（接口 / 动作）</th><th>预期（字段 = 值 / 表）</th><th>实际（响应 / 落库值）</th><th class="c">结果</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">ORD-01</td>
+            <td>创建订单 <code>POST /api/order</code></td>
+            <td class="expect">t_order 新增 1 行；status=1 待支付；amount=299.00</td>
+            <td class="actual">{"code":200,"data":{"orderNo":"REG-20261231-O1"}}；SQL：status=1，amount=299.00</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">ORD-02</td>
+            <td>模拟支付回调（模拟通道）</td>
+            <td class="expect">pay_status=1 已支付；status=2 待发货；支付流水 1 条且金额 299.00</td>
+            <td class="actual">回调 HTTP 200；SQL：pay_status=1，status=2，流水行数=1，金额=299.00</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>模拟回调</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">ORD-03</td>
+            <td>重复支付回调（幂等）</td>
+            <td class="expect">重复回调不新增流水；订单状态保持 2；金额不翻倍</td>
+            <td class="actual">{"code":200,"msg":"已处理"}；SQL：流水仍 1 条，amount 合计 299.00</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>模拟回调</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">ORD-04</td>
+            <td>订单列表 / 详情</td>
+            <td class="expect">金额、状态、套餐名称与数据库一致；分页 total 正确</td>
+            <td class="actual">{"total":1,"rows":[{"status":2,"amount":299.00,"plan":"月租套餐"}]}；SQL 复核一致</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="fail">
+            <td class="c mono">ORD-05</td>
+            <td>退款回调 <code>POST /api/order/refund/callback</code></td>
+            <td class="expect">t_order.refund_status=2 已退款；t_refund.status=2 成功；订单 status=4 已退款</td>
+            <td class="actual">回调 HTTP 200；SQL：refund_status=0 未退款，t_refund.status=1 处理中，订单 status=3 售后中</td>
+            <td class="c"><span class="badge fail">FAIL</span></td>
+            <td>见缺陷 D-02，待修复</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">ORD-06</td>
+            <td>发起退款后订单主状态联动</td>
+            <td class="expect">t_order.status=3 售后中；售后工单自动创建 1 条</td>
+            <td class="actual">响应 code=200；SQL：status=3，t_ticket 行数=1</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>主状态联动正常，终态由 ORD-05 验证</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">ORD-07</td>
+            <td>越权查询他人订单</td>
+            <td class="expect">客户端 B 查询客户端 A 的订单详情被拒绝或不可见</td>
+            <td class="actual">{"code":403,"msg":"无权访问该订单"}；SQL 未返回跨用户数据</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">ORD-08</td>
+            <td>订单金额统计核对</td>
+            <td class="expect">看板当日订单金额与 SQL SUM 一致（299.00）</td>
+            <td class="actual">{"amount":299.00}；SQL SUM(amount)=299.00</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="group-title">售后工单域 <small>TKT-01 ~ TKT-08 · 8 项 · 全部通过</small></div>
+    <div class="tbl-wrap">
+      <table class="ev-table">
+        <thead><tr><th class="c">编号</th><th>检查项（接口 / 动作）</th><th>预期（字段 = 值 / 表）</th><th>实际（响应 / 落库值）</th><th class="c">结果</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-01</td>
+            <td>创建退货工单 <code>POST /api/ticket</code></td>
+            <td class="expect">t_ticket：ticket_type=3 退货；status=1 待受理；source=2 管理端</td>
+            <td class="actual">{"code":200,"data":{"ticketNo":"REG-20261231-T1"}}；SQL：type=3，status=1，source=2</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-02</td>
+            <td>受理工单</td>
+            <td class="expect">status=2 处理中；记录受理人与时间</td>
+            <td class="actual">{"code":200}；SQL：status=2，accept_by 非空，accept_time 写入</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-03</td>
+            <td>审核通过</td>
+            <td class="expect">status=3 已审核；审核记录 1 条</td>
+            <td class="actual">SQL：status=3，t_ticket_log 新增 1 行</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-04</td>
+            <td>流转到待回收</td>
+            <td class="expect">status=4 待回收；非法跳过节点被拒绝</td>
+            <td class="actual">正常流转返回 200；直接置为 6 返回 {"code":400,"msg":"状态不允许"}；SQL：status=4</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-05</td>
+            <td>开始回收并上传凭证</td>
+            <td class="expect">status=5 回收中；回收凭证 1 条</td>
+            <td class="actual">SQL：status=5，t_ticket_attachment 行数=1</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>附件使用测试占位图</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-06</td>
+            <td>提交入库确认</td>
+            <td class="expect">status=6 待入库确认；仓库侧待办 +1</td>
+            <td class="actual">{"code":200}；SQL：status=6，t_ticket 待办状态=6</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-07</td>
+            <td>确认入库完成</td>
+            <td class="expect">status=7 已完成；t_device.lifecycle_status=1 在库待售；新增生命周期 DEVICE_RETURN</td>
+            <td class="actual">SQL：status=7，lifecycle_status=1，t_device_lifecycle 新增 DEVICE_RETURN 1 条</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>主联动通过；退款由 ORD-05 单独验证</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">TKT-08</td>
+            <td>驳回分支</td>
+            <td class="expect">status=9 已拒绝；原因必填；设备状态不变</td>
+            <td class="actual">未填原因 {"code":400,"msg":"请填写驳回原因"}；填写后 SQL：status=9，设备状态不变</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>异常分支</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="group-title">库存与调拨域 <small>STK-01 ~ STK-08 · 8 项 · 全部通过（含 1 项修复复测）</small></div>
+    <div class="tbl-wrap">
+      <table class="ev-table">
+        <thead><tr><th class="c">编号</th><th>检查项（接口 / 动作）</th><th>预期（字段 = 值 / 表）</th><th>实际（响应 / 落库值）</th><th class="c">结果</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-01</td>
+            <td>创建出库单</td>
+            <td class="expect">t_stock_order 1 行；type=OUT 出库；status=1 待出库；明细 2 行</td>
+            <td class="actual">{"code":200,"data":{"orderNo":"REG-20261231-S1"}}；SQL：status=1，明细行数=2</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-02</td>
+            <td>库存不足校验</td>
+            <td class="expect">请求数量大于可用库存时拒绝；库存不变</td>
+            <td class="actual">{"code":400,"msg":"库存不足"}；SQL：可用库存仍为 10</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-03</td>
+            <td>执行出库</td>
+            <td class="expect">库存 10 → 8；t_stock_log 新增 2 条出库流水</td>
+            <td class="actual">响应 code=200；SQL：库存余额=8，流水行数=2，方向=OUT</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-04</td>
+            <td>出库后设备状态联动</td>
+            <td class="expect">t_device.lifecycle_status=2 流转中；归属节点=经销商 A</td>
+            <td class="actual">首轮：lifecycle_status=1 在库（FAIL）；复测：lifecycle_status=2，owner=dealer-A</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>D-01 已修复：Mapper 条件缺状态 → 修正条件 → 复测通过</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-05</td>
+            <td>发起跨节点调拨</td>
+            <td class="expect">t_transfer 1 行；FROM 经销商 A → TO 经销商 B；status=1 在途</td>
+            <td class="actual">{"code":200,"data":{"transferNo":"REG-20261231-F1"}}；SQL：status=1，from/to 正确</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-06</td>
+            <td>调拨入库确认</td>
+            <td class="expect">status=2 已完成；设备归属改为经销商 B</td>
+            <td class="actual">SQL：status=2，owner=dealer-B，completed_time 写入</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-07</td>
+            <td>调拨生命周期节点</td>
+            <td class="expect">新增 DEVICE_ALLOCATE 与 DEVICE_TRANSFER_IN 各 1 条</td>
+            <td class="actual">SQL：DEVICE_ALLOCATE=1 条，DEVICE_TRANSFER_IN=1 条，source=MINIAPP</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td>来源端标注为管理端</td>
+          </tr>
+          <tr class="ev-row" data-result="pass">
+            <td class="c mono">STK-08</td>
+            <td>库存汇总与列表核对</td>
+            <td class="expect">库存列表余额与 SQL 一致（8）；调拨记录列表可见 1 条</td>
+            <td class="actual">{"balance":8}；SQL 余额=8；调拨列表 total=1</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+
+
+  <section id="sql">
+    <h2><span class="no">四</span>按模块验证 SQL 与查询结果</h2>
+    <p class="desc">每个模块至少一条独立 SQL 复核落库与汇总口径；SQL 可直接复制到测试库执行（演示数据，表名为示例）。</p>
+
+    <details class="sql" open>
+      <summary>SQL-DEV · 设备绑定与生命周期 <span class="tag badge pass">2 条 · 符合预期</span></summary>
+      <div class="sql-body">
+        <div class="sql-code"><button class="copy-btn" onclick="copySql(this)">复制</button><pre>SELECT device_sn, activation_status, lifecycle_status, owner_node
+FROM t_device
+WHERE device_sn = 'REG-20261231-001';
+
+SELECT node_code, source_type, COUNT(*) AS cnt
+FROM t_device_lifecycle
+WHERE device_sn = 'REG-20261231-001'
+GROUP BY node_code, source_type;</pre></div>
+        <div class="result-note">查询结果（回归结束状态，脱敏后）：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">device_sn</th><th class="mono">activation_status</th><th class="mono">lifecycle_status</th><th class="mono">owner_node</th></tr></thead>
+          <tbody><tr><td class="mono">REG-20261231-001</td><td class="mono">1（已激活）</td><td class="mono">2（流转中）</td><td class="mono">dealer-B</td></tr></tbody>
+        </table></div>
+        <div class="result-note" style="margin-top:10px">生命周期节点汇总：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">node_code</th><th class="mono">source_type</th><th class="mono">cnt</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">DEVICE_BIND</td><td class="mono">APP</td><td class="mono">1</td><td>客户端扫码绑定</td></tr>
+            <tr><td class="mono">DEVICE_ALLOCATE</td><td class="mono">MINIAPP</td><td class="mono">1</td><td>调拨分配</td></tr>
+            <tr><td class="mono">DEVICE_TRANSFER_IN</td><td class="mono">MINIAPP</td><td class="mono">1</td><td>调拨入库确认</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </details>
+
+    <details class="sql">
+      <summary>SQL-ORD · 订单支付与退款状态 <span class="tag badge fail">2 条 · 1 条不符合预期（D-02）</span></summary>
+      <div class="sql-body">
+        <div class="sql-code"><button class="copy-btn" onclick="copySql(this)">复制</button><pre>SELECT order_no, status, pay_status, refund_status, amount
+FROM t_order
+WHERE order_no = 'REG-20261231-O1';
+
+SELECT COUNT(*) AS flow_cnt, SUM(amount) AS total_amount
+FROM t_pay_flow
+WHERE order_no = 'REG-20261231-O1';</pre></div>
+        <div class="result-note">查询结果：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">order_no</th><th class="mono">status</th><th class="mono">pay_status</th><th class="mono">refund_status</th><th class="mono">amount</th><th>判定</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">REG-20261231-O1</td><td class="mono">3（售后中）</td><td class="mono">1（已支付）</td><td class="mono" style="color:#c62828">0（未退款）</td><td class="mono">299.00</td><td><span class="badge fail">FAIL</span> 预期 refund_status=2，实际 0</td></tr>
+          </tbody>
+        </table></div>
+        <div class="result-note" style="margin-top:10px">支付流水：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">flow_cnt</th><th class="mono">total_amount</th><th>说明</th></tr></thead>
+          <tbody><tr><td class="mono">1</td><td class="mono">299.00</td><td>幂等校验通过，未重复入账</td></tr></tbody>
+        </table></div>
+      </div>
+    </details>
+
+    <details class="sql">
+      <summary>SQL-TKT · 售后工单终态与设备回库 <span class="tag badge pass">2 条 · 符合预期</span></summary>
+      <div class="sql-body">
+        <div class="sql-code"><button class="copy-btn" onclick="copySql(this)">复制</button><pre>SELECT ticket_no, ticket_type, status, source, accept_by
+FROM t_ticket
+WHERE ticket_no = 'REG-20261231-T1';
+
+SELECT COUNT(*) AS lifecycle_cnt
+FROM t_device_lifecycle
+WHERE device_sn = 'REG-20261231-001'
+  AND node_code = 'DEVICE_RETURN';</pre></div>
+        <div class="result-note">查询结果：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">ticket_no</th><th class="mono">ticket_type</th><th class="mono">status</th><th class="mono">source</th><th class="mono">accept_by</th></tr></thead>
+          <tbody><tr><td class="mono">REG-20261231-T1</td><td class="mono">3（退货）</td><td class="mono">7（已完成）</td><td class="mono">2（管理端）</td><td class="mono">ops01</td></tr></tbody>
+        </table></div>
+        <div class="result-note" style="margin-top:10px">设备回库节点：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">lifecycle_cnt</th><th>说明</th></tr></thead>
+          <tbody><tr><td class="mono">1</td><td>DEVICE_RETURN 节点已写入，与工单终态一致</td></tr></tbody>
+        </table></div>
+      </div>
+    </details>
+
+    <details class="sql">
+      <summary>SQL-STK · 库存余额与调拨节点 <span class="tag badge pass">3 条 · 符合预期</span></summary>
+      <div class="sql-body">
+        <div class="sql-code"><button class="copy-btn" onclick="copySql(this)">复制</button><pre>SELECT node_code, available_qty
+FROM t_stock_balance
+WHERE node_code = 'dealer-A';
+
+SELECT order_no, order_type, status
+FROM t_stock_order
+WHERE order_no = 'REG-20261231-S1';
+
+SELECT node_code, COUNT(*) AS cnt
+FROM t_device_lifecycle
+WHERE node_code IN ('DEVICE_ALLOCATE', 'DEVICE_TRANSFER_IN')
+GROUP BY node_code;</pre></div>
+        <div class="result-note">查询结果：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">node_code</th><th class="mono">available_qty</th><th>判定</th></tr></thead>
+          <tbody><tr><td class="mono">dealer-A</td><td class="mono">8</td><td>出库 2 台后余额由 10 变为 8，符合预期</td></tr></tbody>
+        </table></div>
+        <div class="result-note" style="margin-top:10px">出库单：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">order_no</th><th class="mono">order_type</th><th class="mono">status</th></tr></thead>
+          <tbody><tr><td class="mono">REG-20261231-S1</td><td class="mono">OUT（出库）</td><td class="mono">3（已完成）</td></tr></tbody>
+        </table></div>
+        <div class="result-note" style="margin-top:10px">调拨生命周期节点：</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="mono">node_code</th><th class="mono">cnt</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">DEVICE_ALLOCATE</td><td class="mono">1</td></tr>
+            <tr><td class="mono">DEVICE_TRANSFER_IN</td><td class="mono">1</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </details>
+  </section>
+
+  <section id="auth">
+    <h2><span class="no">五</span>登录与鉴权隔离矩阵</h2>
+    <p class="desc">覆盖各端正确登录、错误凭据、锁定策略、令牌校验、跨端互访、角色越权、数据范围与主动失效；令牌与口令均脱敏。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th class="c">编号</th><th>检查项</th><th>实际（响应摘要 / 表现）</th><th class="c">结果</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="c mono">L-ADMIN</td>
+            <td>PC 管理端管理员登录</td>
+            <td class="actual">HTTP 200，code=200；token 已脱敏（len=218）；expires_in=43200；roles=["admin"]</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">L-DEALER</td>
+            <td>经销商端登录（管理端小程序）</td>
+            <td class="actual">HTTP 200，code=200；aud=miniapp；user.roleType=dealer；手机号尾号已打码</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">L-CLIENT</td>
+            <td>客户端登录（密码方式）</td>
+            <td class="actual">HTTP 200，code=200；aud=app；token 已脱敏（len=206）；返回昵称与脱敏手机号</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">L-WRONG</td>
+            <td>错误密码 / 不存在账号</td>
+            <td class="actual">HTTP 200，code=500；msg="用户名或密码错误"（两种场景提示一致，无账号枚举）</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">L-LOCK</td>
+            <td>连续 5 次失败后锁定 10 分钟</td>
+            <td class="actual">第 6 次即使使用正确密码仍返回 code=500，msg="账号已锁定，请 10 分钟后再试"；Redis 计数键 TTL≈600s</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">G-NOAUTH</td>
+            <td>无令牌访问受保护接口</td>
+            <td class="actual">HTTP 401，{"code":401,"msg":"令牌不能为空"}</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">G-FAKE</td>
+            <td>伪造/过期令牌访问</td>
+            <td class="actual">篡改签名与已过期令牌均返回 HTTP 401，未进入业务服务</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">G-CROSS</td>
+            <td>跨端令牌互访</td>
+            <td class="actual">管理端令牌调客户端接口 → HTTP 200，业务 code=401；客户端令牌调管理端接口 → HTTP 401 被网关拦截</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">P-ROLE</td>
+            <td>受限角色调用无权限管理接口</td>
+            <td class="actual">HTTP 403，{"code":403,"msg":"没有权限"}</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">P-BTN</td>
+            <td>无权限账号的按钮显隐</td>
+            <td class="actual">订单导出按钮不显示；对照 UI-A-07；接口直调 403</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">P-DATA</td>
+            <td>数据范围隔离（经销商 A 查经销商 B）</td>
+            <td class="actual">设备列表 total=0，不返回 B 的设备；按 SN 查询返回空</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">L-INVALID</td>
+            <td>改密 / 冻结后旧令牌失效</td>
+            <td class="actual">改密后旧令牌访问返回 HTTP 401；冻结账号后旧令牌同样 401</td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ui">
+    <h2><span class="no">六</span>UI / 端到端回归</h2>
+    <p class="desc">按端分组逐页验证：路由一致、关键数据加载（含最小长度阈值）、关键文案或状态断言、页面数据与接口一致；截图路径按实际归档替换。</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="admin">管理端（7 页）</button>
+      <button class="tab-btn" data-tab="dealer">经销商端（5 页）</button>
+      <button class="tab-btn" data-tab="client">客户端（6 页）</button>
+    </div>
+
+    <div class="tab-panel active" data-panel="admin">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="c">编号</th><th>页面 / 功能</th><th>实际路由</th><th>数据 / 断言（长度、关键文案）</th><th class="c">耗时</th><th>截图</th><th class="c">结果</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="c mono">UI-A-01</td>
+            <td>登录与首页工作台</td>
+            <td class="mono">/login → /dashboard</td>
+            <td>登录态注入成功；工作台卡片 6 项；标题含「运营工作台」</td>
+            <td class="c mono">1.8s</td>
+            <td class="shot"><div class="thumb"><span>登录 / 工作台</span></div><span class="shot-path">shots/admin/UI-A-01.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-A-02</td>
+            <td>工作台看板统计</td>
+            <td class="mono">/dashboard</td>
+            <td>设备总数 12、今日订单 1，与 SQL 汇总一致；无加载中占位残留</td>
+            <td class="c mono">2.1s</td>
+            <td class="shot"><div class="thumb"><span>工作台看板</span></div><span class="shot-path">shots/admin/UI-A-02.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-A-03</td>
+            <td>设备列表与筛选</td>
+            <td class="mono">/device/list</td>
+            <td>列表 ≥ 1 条；搜索 <code>REG-20261231-001</code> 后 1 条；状态标签「流转中」</td>
+            <td class="c mono">1.5s</td>
+            <td class="shot"><div class="thumb"><span>设备列表</span></div><span class="shot-path">shots/admin/UI-A-03.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-A-04</td>
+            <td>售后工单详情</td>
+            <td class="mono">/ticket/detail?no=REG-20261231-T1</td>
+            <td>状态「已完成」；时间轴 ≥ 7 个节点；受理人 ops01 显示</td>
+            <td class="c mono">1.9s</td>
+            <td class="shot"><div class="thumb"><span>工单详情</span></div><span class="shot-path">shots/admin/UI-A-04.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-A-05</td>
+            <td>库存出库与调拨</td>
+            <td class="mono">/stock/transfer</td>
+            <td>出库单状态「已完成」；调拨记录 1 条；库存余额显示 8</td>
+            <td class="c mono">2.3s</td>
+            <td class="shot"><div class="thumb"><span>库存调拨</span></div><span class="shot-path">shots/admin/UI-A-05.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-A-06</td>
+            <td>订单列表</td>
+            <td class="mono">/order/list</td>
+            <td>列表 1 条；金额 ￥299.00；状态「售后中」；分页 total=1</td>
+            <td class="c mono">1.4s</td>
+            <td class="shot"><div class="thumb"><span>订单列表</span></div><span class="shot-path">shots/admin/UI-A-06.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-A-07</td>
+            <td>受限账号菜单与按钮</td>
+            <td class="mono">/dashboard</td>
+            <td>菜单 ≤ 4 项；订单导出按钮不可见；直调接口返回 403（见 P-BTN）</td>
+            <td class="c mono">1.2s</td>
+            <td class="shot"><div class="thumb"><span>受限视图</span></div><span class="shot-path">shots/admin/UI-A-07.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="tab-panel" data-panel="dealer">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="c">编号</th><th>页面 / 功能</th><th>实际路由</th><th>数据 / 断言（长度、关键文案）</th><th class="c">耗时</th><th>截图</th><th class="c">结果</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="c mono">UI-D-01</td>
+            <td>工作台与待办</td>
+            <td class="mono">pages/workbench/index</td>
+            <td>待办卡片 ≥ 2；标题含「经销商工作台」；角色标签 dealer</td>
+            <td class="c mono">1.6s</td>
+            <td class="shot"><div class="thumb"><span>经销商工作台</span></div><span class="shot-path">shots/dealer/UI-D-01.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-D-02</td>
+            <td>扫码绑定激活</td>
+            <td class="mono">pages/device/scan-bind?sn=REG-20261231-001</td>
+            <td>预检命中 1 台；提交后状态行含「已激活」；设备详情可进入</td>
+            <td class="c mono">2.0s</td>
+            <td class="shot"><div class="thumb"><span>扫码绑定</span></div><span class="shot-path">shots/dealer/UI-D-02.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-D-03</td>
+            <td>设备列表</td>
+            <td class="mono">pages/device/list</td>
+            <td>列表 ≥ 1；首条 SN 与造数一致；状态标签「流转中」</td>
+            <td class="c mono">1.3s</td>
+            <td class="shot"><div class="thumb"><span>设备列表</span></div><span class="shot-path">shots/dealer/UI-D-03.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-D-04</td>
+            <td>设备详情</td>
+            <td class="mono">pages/device/detail</td>
+            <td>型号 / 电量 / 质保 3 区块可见；电量 86%；到期日 2027-12-31</td>
+            <td class="c mono">1.5s</td>
+            <td class="shot"><div class="thumb"><span>设备详情</span></div><span class="shot-path">shots/dealer/UI-D-04.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-D-05</td>
+            <td>个人中心</td>
+            <td class="mono">pages/mine/index</td>
+            <td>角色「经销商」；公司与账号信息一致；手机号已打码</td>
+            <td class="c mono">1.1s</td>
+            <td class="shot"><div class="thumb"><span>个人中心</span></div><span class="shot-path">shots/dealer/UI-D-05.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="tab-panel" data-panel="client">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="c">编号</th><th>页面 / 功能</th><th>实际路由</th><th>数据 / 断言（长度、关键文案）</th><th class="c">耗时</th><th>截图</th><th class="c">结果</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="c mono">UI-C-01</td>
+            <td>登录页</td>
+            <td class="mono">pages/login/index</td>
+            <td>密码/验证码方式可切换；登录按钮可点击；错误提示文案统一</td>
+            <td class="c mono">1.2s</td>
+            <td class="shot"><div class="thumb"><span>登录页</span></div><span class="shot-path">shots/client/UI-C-01.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-C-02</td>
+            <td>首页与扫码入口</td>
+            <td class="mono">pages/index/index</td>
+            <td>扫码按钮可见；电池概览 ≥ 1 条；状态行含「设备正常」</td>
+            <td class="c mono">1.4s</td>
+            <td class="shot"><div class="thumb"><span>客户端首页</span></div><span class="shot-path">shots/client/UI-C-02.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-C-03</td>
+            <td>下单与支付页</td>
+            <td class="mono">pages/order/pay</td>
+            <td>套餐金额 ￥299.00；模拟支付后跳转成功页；订单状态变「待发货」</td>
+            <td class="c mono">2.6s</td>
+            <td class="shot"><div class="thumb"><span>下单支付</span></div><span class="shot-path">shots/client/UI-C-03.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-C-04</td>
+            <td>我的订单</td>
+            <td class="mono">pages/order/list</td>
+            <td>列表 1 条；金额 ￥299.00；状态「售后中」与接口一致</td>
+            <td class="c mono">1.3s</td>
+            <td class="shot"><div class="thumb"><span>我的订单</span></div><span class="shot-path">shots/client/UI-C-04.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-C-05</td>
+            <td>售后申请与详情</td>
+            <td class="mono">pages/after-sale/detail</td>
+            <td>状态「已完成」；时间轴节点 ≥ 5；进度条渲染正常</td>
+            <td class="c mono">1.7s</td>
+            <td class="shot"><div class="thumb"><span>售后详情</span></div><span class="shot-path">shots/client/UI-C-05.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td class="c mono">UI-C-06</td>
+            <td>个人中心与服务协议</td>
+            <td class="mono">pages/mine/index</td>
+            <td>手机号脱敏显示；协议页面可打开且正文长度 &gt; 0</td>
+            <td class="c mono">1.2s</td>
+            <td class="shot"><div class="thumb"><span>个人中心</span></div><span class="shot-path">shots/client/UI-C-06.png</span></td>
+            <td class="c"><span class="badge pass">PASS</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="defects">
+    <h2><span class="no">七</span>缺陷清单</h2>
+    <p class="desc">每条失败均记录「现象 → 根因 → 修复文件 → 复测结果」；已修复项保留闭环记录，未修复项同步进入遗留风险。</p>
+
+    <div class="defect fixed">
+      <div class="dh"><b>D-01</b><span class="badge warn">级别：高</span><span class="badge pass">已修复</span><span class="muted">关联用例：STK-04</span></div>
+      <dl>
+        <dt>现象</dt><dd>执行出库后，设备生命周期状态仍为 <code>1 在库待售</code>，未变为 <code>2 流转中</code>，设备归属未更新。</dd>
+        <dt>复现步骤</dt><dd>创建出库单并执行出库 → 查询 <code>t_device.lifecycle_status</code> 得到 1（期望 2）；接口返回 200。</dd>
+        <dt>根因</dt><dd>更新设备状态的 Mapper 语句条件缺少当前状态匹配，实际命中 0 行且未校验影响行数，事务继续提交。</dd>
+        <dt>修复文件</dt><dd><code>mapper/DeviceMapper.xml</code>（补齐状态条件，并在 Service 校验更新行数）</dd>
+        <dt>复测结果</dt><dd>复测 STK-04 通过：<code>lifecycle_status=2</code>，<code>owner_node=dealer-A</code>，生命周期节点与库存流水均一致。</dd>
+      </dl>
+    </div>
+
+    <div class="defect">
+      <div class="dh"><b>D-02</b><span class="badge warn">级别：中</span><span class="badge fail">待修复</span><span class="muted">关联用例：ORD-05</span></div>
+      <dl>
+        <dt>现象</dt><dd>模拟退款回调返回 HTTP 200，但订单 <code>refund_status</code> 仍为 <code>0 未退款</code>，退款单停留在 <code>1 处理中</code>，订单主状态停留在 <code>3 售后中</code>。</dd>
+        <dt>复现步骤</dt><dd>对订单 <code>REG-20261231-O1</code> 发起退款 → 触发模拟回调 → 查询 <code>t_order.refund_status=0</code>、<code>t_refund.status=1</code>（期望分别为 2 已退款、2 成功）。</dd>
+        <dt>根因</dt><dd>回调处理器在成功分支仅更新退款单为处理中，未更新订单主表与退款单终态（待开发最终确认）。</dd>
+        <dt>修复文件</dt><dd>待修复（疑似退款回调处理器 <code>OrderRefundCallbackHandler.java</code>）</dd>
+        <dt>复测结果</dt><dd>未复测；修复后需重跑 ORD-05、ORD-06、SQL-ORD 及客户端订单详情 / 售后页面。</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="risks">
+    <h2><span class="no">八</span>遗留风险与待办</h2>
+    <p class="desc">未修复缺陷、未覆盖范围与模拟项统一登记，给出影响与建议回归时机。</p>
+    <ul class="risk-list">
+      <li><span class="rk"><span class="badge fail">高风险</span></span><div><b>退款终态未闭环（D-02）</b>：退款回调成功后订单与退款单状态不一致，影响客户端订单状态和售后展示。建议修复后复测 ORD-05、ORD-06、SQL-ORD 及 UI-C-04，并补充回调幂等与重复回调用例。</div></li>
+      <li><span class="rk"><span class="badge warn">中风险</span></span><div><b>真实支付通道未验证</b>：本轮支付与退款回调走模拟通道，真实签名校验、重试、对账未覆盖。建议预发环境使用支付沙箱补测一次完整支付与退款链路。</div></li>
+      <li><span class="rk"><span class="badge warn">中风险</span></span><div><b>性能与兼容性未覆盖</b>：本轮不含并发压测、大数据量统计 SQL 耗时与多浏览器兼容。看板统计 SQL 有改动，建议上线前用批量数据验证一次查询耗时与索引命中。</div></li>
+      <li><span class="rk"><span class="badge info">待办</span></span><div><b>回归数据清理</b>：前缀 <code>REG-20261231-</code> 的设备、订单、工单与库存流水仍保留在测试库，建议本迭代结束统一回收，避免影响后续看板统计口径。</div></li>
+    </ul>
+  </section>
+
+  <section id="appendix">
+    <h2><span class="no">附</span>附录：环境、账号与编号规则</h2>
+    <div class="kv">
+      <div class="item"><b>测试环境</b><span>测试环境 local-test；配置 profile=test；数据库 schema=demo_test（示例）</span></div>
+      <div class="item"><b>代码基线</b><span>release/2.4 @ 8f3c21d；后端与前端构建时间已核对一致</span></div>
+      <div class="item"><b>账号（脱敏）</b><span>admin（管理员）/ ops01（受限运营）/ dealer-A、dealer-B（经销商）/ client-A（客户端）；口令来自环境变量，不落文档</span></div>
+      <div class="item"><b>外部依赖</b><span>支付回调与短信为模拟通道；对象存储使用测试桶；未连接生产</span></div>
+      <div class="item"><b>用例编号</b><span><code>DEV/ORD/TKT/STK</code> 接口落库；<code>L/G/P</code> 登录鉴权；<code>UI-A/D/C</code> UI 分端；<code>SQL-*</code> 验证 SQL；<code>D-*</code> 缺陷</span></div>
+      <div class="item"><b>证据目录</b><span><code>shots/admin|dealer|client/</code> 截图；<code>evidence/api/</code> 接口摘要；<code>evidence/sql/</code> 查询结果；<code>evidence/auth/</code> 鉴权记录</span></div>
+      <div class="item"><b>统计口径</b><span>通过率 = 通过用例数 / 已执行用例数；BLOCKED 不计通过，计入遗留台账</span></div>
+      <div class="item"><b>报告模板</b><span><code>docs/skilldocs/generic-regression-testing/assets/report-template.html</code></span></div>
+    </div>
+    <div class="callout">本文件为演示报告，数据为虚构示例，用于确认报告结构与展示效果；正式回归时按同一结构替换为实际证据并删除“示例/模板演示”字样。</div>
+  </section>
+
+  <footer>
+    回归测试报告（示例） · 示例云设备运营平台 V2.4.0-rc3 · 2026-12-31<br>
+    证据采集与报告生成遵循通用回归测试流程；令牌、口令与个人信息均已脱敏。
+  </footer>
+
+  <div class="toast" id="toast">已复制</div>
+</div>
+
+<script>
+(function () {
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1400);
+  }
+
+  // Evidence filter + search
+  var currentFilter = 'all';
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.ev-row'));
+  var searchInput = document.getElementById('evSearch');
+  var countEl = document.getElementById('evCount');
+  function applyEvidenceFilter() {
+    var kw = (searchInput && searchInput.value || '').trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var okResult = currentFilter === 'all' || row.getAttribute('data-result') === currentFilter;
+      var okText = !kw || row.textContent.toLowerCase().indexOf(kw) > -1;
+      var show = okResult && okText;
+      row.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    Array.prototype.slice.call(document.querySelectorAll('.ev-table')).forEach(function (tbl) {
+      var visible = tbl.querySelectorAll('.ev-row:not([style*="display: none"])').length;
+      var wrap = tbl.closest('.tbl-wrap');
+      if (!wrap) return;
+      wrap.style.display = visible ? '' : 'none';
+      var prev = wrap.previousElementSibling;
+      if (prev && prev.classList.contains('group-title')) {
+        prev.style.display = visible ? '' : 'none';
+      }
+    });
+    if (countEl) countEl.textContent = '显示 ' + shown + ' / ' + rows.length + ' 条';
+  }
+  Array.prototype.slice.call(document.querySelectorAll('[data-filter]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentFilter = btn.getAttribute('data-filter');
+      Array.prototype.slice.call(document.querySelectorAll('[data-filter]')).forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      applyEvidenceFilter();
+    });
+  });
+  if (searchInput) searchInput.addEventListener('input', applyEvidenceFilter);
+
+  // UI tabs
+  Array.prototype.slice.call(document.querySelectorAll('.tab-btn')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-tab');
+      Array.prototype.slice.call(document.querySelectorAll('.tab-btn')).forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      Array.prototype.slice.call(document.querySelectorAll('.tab-panel')).forEach(function (p) {
+        p.classList.toggle('active', p.getAttribute('data-panel') === key);
+      });
+    });
+  });
+
+  // Copy SQL
+  window.copySql = function (btn) {
+    var code = btn.parentElement.querySelector('pre');
+    var text = code ? code.textContent : '';
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('SQL 已复制'); } catch (e) { toast('复制失败，请手动选择'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('SQL 已复制'); }, fallback);
+    } else {
+      fallback();
+    }
+  };
+
+  // Expand collapsible SQL when printing
+  var openedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    openedForPrint = [];
+    Array.prototype.slice.call(document.querySelectorAll('details.sql')).forEach(function (d) {
+      if (!d.open) { openedForPrint.push(d); d.open = true; }
+    });
+  });
+  window.addEventListener('afterprint', function () {
+    openedForPrint.forEach(function (d) { d.open = false; });
+    openedForPrint = [];
+  });
+})();
+</script>
+</body>
+</html>
