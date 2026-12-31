@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>company 项目 Skill 演练报告 · 2026-12-31</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-muted: #f1f3f5;
+    --text: #1a1a1e;
+    --text-muted: #5b6069;
+    --border: rgba(26, 26, 30, 0.12);
+    --brand: #0f9d58;
+    --brand-soft: #e6f6ee;
+    --brand-text: #085b34;
+    --danger: #d93f32;
+    --danger-soft: #fdecea;
+    --warning: #b7791f;
+    --warning-soft: #fdf3e1;
+    --info: #1d6fd6;
+    --info-soft: #e8f1fd;
+    --radius: 10px;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+  header.hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+  }
+  .eyebrow { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-text); font-weight: 600; }
+  h1 { margin: 6px 0 8px; font-size: 26px; line-height: 1.3; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+  .meta span strong { color: var(--text); font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 20px; }
+  .card { background: var(--surface-muted); border-radius: var(--radius); padding: 12px 14px; }
+  .card .num { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .card .lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .card.ok .num { color: var(--brand); }
+  .card.warn .num { color: var(--warning); }
+  nav.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+  }
+  nav.toc a:hover { background: var(--brand-soft); color: var(--brand-text); }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  h2 { margin: 0 0 4px; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .sec-no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 8px;
+    background: var(--brand-soft); color: var(--brand-text);
+    font-size: 13px; font-weight: 700; flex: none;
+  }
+  h3 { margin: 22px 0 8px; font-size: 15px; }
+  p { margin: 8px 0; }
+  .verdict {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    margin: 8px 0 4px;
+  }
+  .verdict.pass { background: var(--brand-soft); color: var(--brand-text); }
+  .verdict.cond { background: var(--warning-soft); color: var(--warning); }
+  .verdict.fail { background: var(--danger-soft); color: var(--danger); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-muted); font-weight: 600; white-space: nowrap; }
+  tbody tr:hover { background: #fafbfc; }
+  code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-muted); padding: 1px 5px; border-radius: 5px; word-break: break-word; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .b-high { background: var(--danger-soft); color: var(--danger); }
+  .b-med { background: var(--warning-soft); color: var(--warning); }
+  .b-low { background: var(--info-soft); color: var(--info); }
+  .b-p0 { background: var(--danger-soft); color: var(--danger); }
+  .b-p1 { background: var(--warning-soft); color: var(--warning); }
+  .b-p2 { background: var(--info-soft); color: var(--info); }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .note { background: var(--surface-muted); border-left: 3px solid var(--brand); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 13px; }
+  .muted { color: var(--text-muted); }
+  footer { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 24px; }
+  @media (max-width: 720px) {
+    .wrap { padding: 16px 12px 40px; }
+    section, header.hero { padding: 18px 16px; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    td { white-space: normal; min-width: 150px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    section, header.hero, nav.toc { border: none; padding: 0; margin-bottom: 18px; }
+    nav.toc { display: none; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Skill Drill Report</div>
+    <h1>company 项目 Skill 演练报告</h1>
+    <div class="meta">
+      <span><strong>日期</strong> 2026-12-31</span>
+      <span><strong>仓库</strong> d:\DevProjects\company（基线 <code>7c4167f</code>）</span>
+      <span><strong>环境</strong> JDK 21 · Maven 3.9.16 · Node 24.21 / npm 11.19 · Docker 未运行</span>
+    </div>
+    <div class="cards">
+      <div class="card ok"><div class="num">30 / 30</div><div class="lbl">后端 Maven 模块成功</div></div>
+      <div class="card ok"><div class="num">19 / 19</div><div class="lbl">后端用例通过 · 0 失败</div></div>
+      <div class="card ok"><div class="num">13 + 1</div><div class="lbl">微前端 + shell 前后端检查通过</div></div>
+      <div class="card ok"><div class="num">4 项</div><div class="lbl">Skill 演练全部执行</div></div>
+      <div class="card warn"><div class="num">11 条</div><div class="lbl">安全发现 6 + 后端整改 7（含重叠视角）</div></div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#s1">1 · 回归测试</a>
+    <a href="#s2">2 · 登录页浏览器实测</a>
+    <a href="#s3">3 · 安全审计（auth）</a>
+    <a href="#s4">4 · 后端规范整改（order-service）</a>
+  </nav>
+
+  <!-- ===================== 1 ===================== -->
+  <section id="s1">
+    <h2><span class="sec-no">1</span>regression-testing 回归报告</h2>
+    <div class="verdict pass">结论：通过（有条件）</div>
+    <p>代码层面全绿；登录链路真实联调因本机 Docker 未启动未覆盖。</p>
+
+    <h3>范围</h3>
+    <ul>
+      <li><code>git status</code>：无代码改动，仅新增未跟踪 <code>?? .trae/</code></li>
+      <li>最近提交：<code>7c4167f feat: harden framework with ci, flyway, mq, observability, tests and gateway</code></li>
+    </ul>
+
+    <h3>执行结果</h3>
+    <table>
+      <thead><tr><th>检查项</th><th>命令</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>后端全量验证</td><td><code>mvn -B -ntp verify</code></td><td>✅ BUILD SUCCESS，30 个模块，耗时 2:58</td></tr>
+        <tr><td>后端测试</td><td>（含在 verify 中）</td><td>✅ 6 个测试类 / 19 用例，失败 0、错误 0、跳过 0</td></tr>
+        <tr><td>后端依赖守卫</td><td>Maven Enforcer <code>ban-direct-middleware-deps</code></td><td>✅ 全部通过</td></tr>
+        <tr><td>前端架构体检</td><td><code>npm run check</code></td><td>✅ 通过：13 个微前端，13 个应用目录</td></tr>
+        <tr><td>前端 Lint</td><td><code>npm run lint</code></td><td>✅ 0 error，2 warning（<code>CrudPage.tsx:345,350</code> react-refresh）</td></tr>
+        <tr><td>前端类型检查</td><td><code>npm run typecheck</code></td><td>✅ 14 个工作区全部通过（修复依赖链接后）</td></tr>
+        <tr><td>前端构建</td><td><code>npm run build</code></td><td>✅ 成功，140.8s，shell + 13 个微前端</td></tr>
+      </tbody>
+    </table>
+
+    <h3>测试明细</h3>
+    <table>
+      <thead><tr><th>测试类</th><th>用例</th><th>失败</th><th>跳过</th></tr></thead>
+      <tbody>
+        <tr><td><code>com.company.service.auth.ArchitectureTest</code></td><td>3</td><td>0</td><td>0</td></tr>
+        <tr><td><code>com.company.service.auth.service.AuthServiceTest</code></td><td>3</td><td>0</td><td>0</td></tr>
+        <tr><td><code>com.company.service.order.ArchitectureTest</code></td><td>3</td><td>0</td><td>0</td></tr>
+        <tr><td><code>com.company.service.system.ArchitectureTest</code></td><td>4</td><td>0</td><td>0</td></tr>
+        <tr><td><code>com.company.service.system.service.SysUserServiceTest</code></td><td>4</td><td>0</td><td>0</td></tr>
+        <tr><td><code>com.company.starter.mq.CompanyMqAutoConfigurationTest</code></td><td>2</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+
+    <h3>过程修复：前端工作区软链失效</h3>
+    <ul>
+      <li><strong>现象</strong>：首次 <code>npm run typecheck</code> 全部失败（<code>Cannot find module '@company/build-config'</code> 等），<code>npm run build</code> 失败。</li>
+      <li><strong>根因</strong>：<code>company-web/node_modules/@company/*</code> 软链指向旧路径 <code>D:\DevProjects\snail-system\...</code>（项目重命名遗留），非代码问题。</li>
+      <li><strong>处理</strong>：<code>cd company-web &amp;&amp; npm install --prefer-offline</code>（11s，重新链接 19 个包），随后 check / lint / typecheck / build 全部通过。</li>
+    </ul>
+
+    <h3>基线对比</h3>
+    <p>首次记录，无既有失败可对比。</p>
+
+    <h3>风险与未覆盖</h3>
+    <ul>
+      <li>Docker 未启动：未做 MySQL / Redis / Nacos / RabbitMQ 联调；</li>
+      <li>未执行网关 + auth + system 的真实成功登录冒烟；</li>
+      <li>前端无单元测试脚本（项目本身未配置）。</li>
+    </ul>
+
+    <h3>建议</h3>
+    <ol>
+      <li>可合并 / 可发版（上线前补一次带中间件的登录冒烟）；</li>
+      <li>清理 <code>CrudPage.tsx</code> 的 2 条 lint warning；</li>
+      <li>将本次结果作为回归基线沉淀。</li>
+    </ol>
+  </section>
+
+  <!-- ===================== 2 ===================== -->
+  <section id="s2">
+    <h2><span class="sec-no">2</span>browser-testing-with-devtools 登录页实测</h2>
+    <div class="verdict pass">结论：PASS（页面渲染正常；登录失败为预期，因后端未启动）</div>
+    <ul>
+      <li>启动：<code>cd company-web &amp;&amp; npm run dev</code>，14 个进程（shell 5000，微前端 5001–5003、5011–5020）</li>
+      <li>访问 <code>http://localhost:5000/</code> 自动跳转 <code>/trade/order</code></li>
+      <li>页面标题 <code>Company Console</code>；提示“默认账号 admin / admin123”；账号（预填 <code>admin</code>）、密码输入框可见</li>
+      <li>网络：<code>GET /remotes.json</code> → 200</li>
+      <li>提交 <code>admin/admin123</code>：<code>POST /api/auth/login</code> → <strong>500</strong>（Vite 代理 ECONNREFUSED，网关未启动，预期）</li>
+      <li>控制台：无 error 级日志，仅 vite 连接日志与 React DevTools 提示</li>
+    </ul>
+
+    <h3>发现的前端缺陷</h3>
+    <div class="note">
+      后端返回空 body 的 500 时，页面错误提示直接暴露 JS 异常：<br />
+      <code>Failed to execute 'json' on 'Response': Unexpected end of JSON input</code><br />
+      → 请求层对非 JSON / 5xx 响应缺少容错，应转换为友好提示（如“服务暂不可用”）。
+    </div>
+
+    <h3>未覆盖</h3>
+    <p>成功登录后的跳转、鉴权头、刷新保持登录等链路（需先启动 Docker 中间件 + 发布 Nacos 配置 + 启动 gateway/auth/system）。</p>
+    <p class="muted">测试完成后已停止 dev server。</p>
+  </section>
+
+  <!-- ===================== 3 ===================== -->
+  <section id="s3">
+    <h2><span class="sec-no">3</span>security-and-hardening · auth 登录链路审计</h2>
+    <div class="verdict cond">结论：本地开发可接受，生产前需修复 3 项（高/中）</div>
+
+    <table>
+      <thead><tr><th>#</th><th>级别</th><th>问题</th><th>位置</th><th>修复建议</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><span class="badge b-high">高</span></td>
+          <td><strong>X-Forwarded-For 无条件信任</strong>：限流与登录日志取 IP 都直接取请求头第一个值，可伪造绕过每 IP 200 rps 限流、伪造日志 IP</td>
+          <td><code>IpRateLimitGlobalFilter.java:62-71</code><br /><code>AuthController.java:50-56</code></td>
+          <td>网关按可信代理层数解析（<code>XForwardedRemoteAddressResolver</code>），清洗客户端 XFF 后再转发；业务侧只信网关注入值</td>
+        </tr>
+        <tr>
+          <td>2</td><td><span class="badge b-med">中</span></td>
+          <td><strong>登录无失败次数限制/锁定</strong>：校验失败只记日志；限流为单机内存，重启失效、集群不共享</td>
+          <td><code>AuthService.java:35-44</code><br /><code>IpRateLimitGlobalFilter.java:39-42</code></td>
+          <td>按 IP + 用户名限流（如 5 次/分钟）+ 失败退避/锁定；集群换 Redis</td>
+        </tr>
+        <tr>
+          <td>3</td><td><span class="badge b-med">中</span></td>
+          <td><strong>JWT 无吊销</strong>：<code>/logout</code> 为空实现，令牌泄露后最长 120 分钟有效</td>
+          <td><code>AuthController.java:38-42</code></td>
+          <td>短期 access + refresh 轮换，或 <code>jti</code> + Redis 黑名单</td>
+        </tr>
+        <tr>
+          <td>4</td><td><span class="badge b-med">中</span></td>
+          <td><strong>默认 JWT 密钥回退值</strong>：生产漏配环境变量将使用公开默认密钥</td>
+          <td><code>auth-service/application.yml:26-29</code><br /><code>gateway-service/application.yml</code></td>
+          <td>prod profile 去掉默认值，缺失即启动失败</td>
+        </tr>
+        <tr>
+          <td>5</td><td><span class="badge b-low">低</span></td>
+          <td><code>/actuator/**</code> 全放行，网关对外暴露时泄露 env / prometheus</td>
+          <td><code>JwtAuthGlobalFilter.java:46-48</code></td>
+          <td>仅内网暴露或收紧白名单</td>
+        </tr>
+        <tr>
+          <td>6</td><td><span class="badge b-low">低</span></td>
+          <td>auth-service 可绕过网关直连（<code>/auth/getInfo</code> 自行解析 Authorization 头，8081 对外可绕限流）</td>
+          <td><code>AuthController.java:44-48</code></td>
+          <td>端口只绑内网 / 服务间鉴权</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>合规项（已做对）</h3>
+    <ul>
+      <li>BCrypt 加密密码</li>
+      <li>用户名不存在与密码错误统一返回“用户名或密码错误”</li>
+      <li>停用账号返回 403</li>
+      <li>JWT HS256 密钥 ≥ 32 字节启动校验</li>
+      <li>网关注入身份前先移除客户端伪造的 <code>X-User-Id</code> / <code>X-Username</code></li>
+      <li><code>@Valid</code> + <code>@NotBlank</code> 参数校验</li>
+      <li>未发现 SQL 拼接 / 注入</li>
+    </ul>
+
+    <h3>未复核</h3>
+    <p><code>GlobalExceptionHandler</code> 是否屏蔽堆栈与内部信息（需补充确认）。</p>
+  </section>
+
+  <!-- ===================== 4 ===================== -->
+  <section id="s4">
+    <h2><span class="sec-no">4</span>backend-code-standards · order-service 整改清单</h2>
+    <div class="verdict pass">符合项：Controller 仅做校验 + 调用 + 统一 ApiResult；DTO/VO 用 record 分离；@Valid + Bean Validation；BizException + ErrorCode；ArchitectureTest 通过（3 用例）</div>
+
+    <table>
+      <thead><tr><th>#</th><th>级别</th><th>问题</th><th>位置</th><th>整改建议</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><span class="badge b-p0">P0</span></td>
+          <td>无任何行为单测（仅 ArchitectureTest）</td>
+          <td><code>order-service/src/test</code></td>
+          <td>补 <code>OrderServiceTest</code>（Mockito mock <code>RedisCacheService</code> / <code>UserClient</code>）：用户不存在 404、缓存命中、未命中回源、空值防穿透</td>
+        </tr>
+        <tr>
+          <td>2</td><td><span class="badge b-p1">P1</span></td>
+          <td><strong>空值防穿透实际无效</strong>：<code>put(key, null)</code> 写 <code>__NULL__</code>，但 <code>get</code> 对哨兵也返回 <code>null</code>，与未命中无法区分，下次仍查 <code>store</code></td>
+          <td><code>OrderService.java:62-75</code><br /><code>RedisCacheService.java</code></td>
+          <td><code>get</code> 返回 Optional / 包装类型或提供 <code>contains</code>；或写入短 TTL 空对象标记</td>
+        </tr>
+        <tr>
+          <td>3</td><td><span class="badge b-p1">P1</span></td>
+          <td>Feign 返回未校验 <code>isSuccess</code>，下游错误被误报成“用户不存在”</td>
+          <td><code>OrderService.java:45-49</code></td>
+          <td>参考 <code>AuthService.unwrap</code> 统一解包，非成功转 <code>SYSTEM_ERROR</code></td>
+        </tr>
+        <tr>
+          <td>4</td><td><span class="badge b-p1">P1</span></td>
+          <td>缺少越权校验：任意登录用户可按 ID 查任意订单（未用网关注入的 <code>X-User-Id</code>）</td>
+          <td><code>OrderController.java:32-35</code></td>
+          <td>查询/变更前校验订单归属当前用户或管理员</td>
+        </tr>
+        <tr>
+          <td>5</td><td><span class="badge b-p2">P2</span></td>
+          <td>数据仅存内存 <code>ConcurrentHashMap</code> + <code>AtomicLong</code>，重启丢失、多实例 ID 冲突</td>
+          <td><code>OrderService.java:32-34</code></td>
+          <td>示例可保留；正式化落库（MySQL + Flyway）+ 分布式 ID + <code>@Transactional(rollbackFor = Exception.class)</code></td>
+        </tr>
+        <tr>
+          <td>6</td><td><span class="badge b-p2">P2</span></td>
+          <td><code>amount</code> 缺上限 / 精度约束</td>
+          <td><code>CreateOrderRequest.java:8-11</code></td>
+          <td>补 <code>@Digits(integer=12, fraction=2)</code> 与业务上限</td>
+        </tr>
+        <tr>
+          <td>7</td><td><span class="badge b-p2">P2</span></td>
+          <td>无业务日志（创建 / 状态变更无日志）</td>
+          <td><code>OrderService</code></td>
+          <td>加 <code>@Slf4j</code>，记录 orderId / userId（注意敏感信息脱敏）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>建议顺序</h3>
+    <p><code>#1 + #2 + #3</code> 一起做并补单测 → <code>#4</code> 越权校验 → 其余 P2 按需。</p>
+  </section>
+
+  <footer>报告由 Skill 演练生成 · 2026-12-31 · 源文件：docs/reports/2026-12-31-skill-drill-report.md</footer>
+</div>
+</body>
+</html>

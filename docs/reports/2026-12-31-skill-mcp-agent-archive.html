@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skill + MCP + Agent 使用手册与演练归档 · company</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --muted-bg: #f1f3f5;
+    --text: #17181c;
+    --text-muted: #5c626d;
+    --border: rgba(23, 24, 28, 0.12);
+    --brand: #0f9d58;
+    --brand-soft: #e6f6ee;
+    --brand-text: #075c34;
+    --blue: #1d6fd6;
+    --blue-soft: #e8f1fd;
+    --amber: #b7791f;
+    --amber-soft: #fdf3e1;
+    --red: #d93f32;
+    --red-soft: #fdecea;
+    --radius: 10px;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.75 -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  }
+  .layout { display: flex; max-width: 1240px; margin: 0 auto; gap: 20px; padding: 24px 20px 64px; }
+  aside.sidebar {
+    width: 220px; flex: none; position: sticky; top: 20px; align-self: flex-start;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 12px;
+  }
+  aside.sidebar .brand { font-weight: 700; font-size: 14px; padding: 0 8px 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  aside.sidebar .brand small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11.5px; }
+  aside.sidebar a {
+    display: block; text-decoration: none; color: var(--text); font-size: 13px;
+    padding: 6px 8px; border-radius: 7px; margin: 1px 0;
+  }
+  aside.sidebar a:hover { background: var(--brand-soft); color: var(--brand-text); }
+  main { flex: 1; min-width: 0; }
+  header.hero {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px 28px 22px; margin-bottom: 20px;
+  }
+  .eyebrow { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-text); font-weight: 600; }
+  h1 { margin: 6px 0 10px; font-size: 25px; line-height: 1.35; }
+  .lead { color: var(--text-muted); margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--text-muted); margin-top: 12px; }
+  .meta strong { color: var(--text); font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+  .card { background: var(--muted-bg); border-radius: var(--radius); padding: 11px 13px; }
+  .card .num { font-size: 20px; font-weight: 700; color: var(--brand); line-height: 1.25; }
+  .card .lbl { font-size: 12px; color: var(--text-muted); }
+  section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 26px; margin-bottom: 20px;
+  }
+  h2 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .sec-no {
+    display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; flex: none;
+    border-radius: 7px; background: var(--brand-soft); color: var(--brand-text); font-size: 12.5px; font-weight: 700;
+  }
+  h3 { margin: 20px 0 8px; font-size: 14.5px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  code { font-family: var(--mono); font-size: 12.5px; background: var(--muted-bg); padding: 1px 5px; border-radius: 5px; word-break: break-word; }
+  pre {
+    background: #16181d; color: #e7e9ee; border-radius: var(--radius); padding: 14px 16px;
+    overflow: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; position: relative;
+  }
+  pre .cp {
+    position: absolute; right: 10px; top: 10px; background: rgba(255,255,255,.12); color: #fff;
+    border: none; border-radius: 6px; padding: 3px 9px; font-size: 11.5px; cursor: pointer;
+  }
+  pre .cp:hover { background: rgba(255,255,255,.22); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--muted-bg); font-weight: 600; white-space: nowrap; }
+  tbody tr:hover { background: #fafbfc; }
+  .note {
+    background: var(--muted-bg); border-left: 3px solid var(--brand); border-radius: 6px;
+    padding: 10px 14px; margin: 12px 0; font-size: 13px;
+  }
+  .note.warn { border-left-color: var(--amber); }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .t-green { background: var(--brand-soft); color: var(--brand-text); }
+  .t-blue { background: var(--blue-soft); color: var(--blue); }
+  .t-amber { background: var(--amber-soft); color: var(--amber); }
+  .t-red { background: var(--red-soft); color: var(--red); }
+  .searchbar { display: flex; gap: 10px; align-items: center; margin: 12px 0 4px; }
+  .searchbar input {
+    flex: 1; max-width: 360px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font: inherit; background: var(--surface);
+  }
+  .searchbar input:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+  .searchbar .count { font-size: 12.5px; color: var(--text-muted); }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+  .flow .step {
+    background: var(--muted-bg); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; flex: 1; min-width: 150px;
+  }
+  .flow .step strong { display: block; font-size: 12.5px; }
+  .flow .arrow { color: var(--text-muted); font-weight: 700; }
+  footer { text-align: center; color: var(--text-muted); font-size: 12px; padding: 8px 0 0; }
+  a.doclink { color: var(--blue); text-decoration: none; }
+  a.doclink:hover { text-decoration: underline; }
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; padding: 14px 12px 40px; }
+    aside.sidebar { width: 100%; position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+    aside.sidebar .brand { width: 100%; border-bottom: none; padding-bottom: 2px; }
+    header.hero, section { padding: 18px 16px; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    td { white-space: normal; min-width: 140px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    aside.sidebar, .searchbar, pre .cp { display: none; }
+    header.hero, section { border: none; padding: 0; margin-bottom: 16px; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">Skill · MCP · Agent<small>company 归档手册</small></div>
+    <a href="#s0">0 · 30 秒速查</a>
+    <a href="#s1">1 · 公共 Skill 如何联动</a>
+    <a href="#s2">2 · MCP 配置与分层</a>
+    <a href="#s3">3 · 技能是什么 / 怎么用</a>
+    <a href="#s4">4 · 18 个公共 Skill 清单</a>
+    <a href="#s5">5 · 18 Skill 演练结果</a>
+    <a href="#s6">6 · 4 项完整执行摘要</a>
+    <a href="#s7">7 · 使用建议与维护</a>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Archive · Skill + MCP + Agent</div>
+      <h1>Skill + MCP + Agent 使用手册与演练归档</h1>
+      <p class="lead">面向 <strong>company</strong> 项目（及后续所有项目）的公共能力说明：18 个全局 Skill、项目私有 Skill、MCP 配置方式，以及在 company 上的真实演练结果。单文件离线可开，便于长期复用。</p>
+      <div class="meta">
+        <span><strong>日期</strong> 2026-12-31</span>
+        <span><strong>项目</strong> d:\DevProjects\company</span>
+        <span><strong>全局 Skill</strong> <code>~/.trae-cn/skills/</code></span>
+        <span><strong>项目 Skill</strong> <code>company/.trae/skills/company-ops/</code></span>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="num">18</div><div class="lbl">全局公共 Skill（自动生效）</div></div>
+        <div class="card"><div class="num">6</div><div class="lbl">项目私有 Skill（随仓库）</div></div>
+        <div class="card"><div class="num">4</div><div class="lbl">company 的 MCP Server</div></div>
+        <div class="card"><div class="num">4</div><div class="lbl">已完整执行的 Skill 演练</div></div>
+      </div>
+    </header>
+
+    <!-- ============ 0 ============ -->
+    <section id="s0">
+      <h2><span class="sec-no">0</span>30 秒速查</h2>
+      <div class="note">
+        <strong>三句话记住：</strong><br />
+        1）全局 18 个 Skill 放在 <code>~/.trae-cn/skills/</code>，<strong>所有项目、所有会话自动共享</strong>，项目里<strong>不需要 import</strong>，也不用指定路径；<br />
+        2）项目私有 Skill 放 <code>&lt;项目&gt;/.trae/skills/</code>，只写“这个项目特有的东西”，随 git 走；<br />
+        3）MCP 是“外部工具箱”（浏览器/数据库等），同样分<strong>用户级</strong>（TRAE 设置里配一次）和<strong>项目级</strong>（<code>.trae/mcp.json</code>）两层，互不冲突、不同名即可。
+      </div>
+      <h3>常用触发语 → 命中 Skill</h3>
+      <table>
+        <thead><tr><th>我想做什么</th><th>直接这样说</th><th>会命中的 Skill</th></tr></thead>
+        <tbody>
+          <tr><td>改完代码跑回归</td><td>“用 regression-testing 跑一次全量回归并出报告”</td><td><code>regression-testing</code> + <code>company-ops</code></td></tr>
+          <tr><td>审查后端 Service/Controller</td><td>“按 backend-code-standards 审 order-service 并列出整改清单”</td><td><code>backend-code-standards</code></td></tr>
+          <tr><td>审查前端目录/组件/请求层</td><td>“按 frontend-code-standards 审查 company-web”</td><td><code>frontend-code-standards</code></td></tr>
+          <tr><td>安全审计</td><td>“用 security-and-hardening 审一遍 auth 登录链路”</td><td><code>security-and-hardening</code></td></tr>
+          <tr><td>真实浏览器点页面</td><td>“用 browser-testing-with-devtools 起前端实测登录页”</td><td><code>browser-testing-with-devtools</code> + MCP chrome-devtools</td></tr>
+          <tr><td>启动/排障本项目环境</td><td>“按 company-ops 启动本地环境”</td><td><code>company-ops</code>（项目私有）</td></tr>
+          <tr><td>TDD 开发新逻辑</td><td>“给 OrderService 加取消订单，TDD 做”</td><td><code>test-driven-development</code></td></tr>
+          <tr><td>上线前检查</td><td>“出一份上线前 checklist”</td><td><code>shipping-and-launch</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 1 ============ -->
+    <section id="s1">
+      <h2><span class="sec-no">1</span>18 个公共 Skill 如何与项目联动（公共组件化）</h2>
+
+      <table>
+        <thead><tr><th>层级</th><th>位置</th><th>作用范围</th><th>是否随 git / 团队共享</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="tag t-blue">公共（用户级）</span></td>
+            <td><code>C:\Users\ThinkPad\.trae-cn\skills\&lt;name&gt;\SKILL.md</code></td>
+            <td>本机所有项目、所有会话</td>
+            <td>❌ 本机私有，换机/同事不可见</td>
+          </tr>
+          <tr>
+            <td><span class="tag t-green">项目（私有级）</span></td>
+            <td><code>&lt;项目&gt;\.trae\skills\&lt;name&gt;\SKILL.md</code></td>
+            <td>仅该项目</td>
+            <td>✅ 可随项目提交共享</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>联动机制</h3>
+      <ul>
+        <li>打开项目会话时，TRAE 会把「全局 Skill 清单」和「项目 <code>.trae/skills/</code> 清单」<strong>合并</strong>注入给 Agent（本次会话里 <code>company-ops</code> 与公共 <code>using-agent-skills</code> 等同时出现在技能列表，就是证据）；</li>
+        <li>项目里<strong>没有任何 import / 引用语法</strong>：Agent 靠每个 <code>SKILL.md</code> 开头的 <code>description</code> 自动判断该用哪个；</li>
+        <li>冲突时以更具体的项目 Skill 为准，项目 Skill 正文可写一句“通用规范见 <code>backend-code-standards</code>”做提示；</li>
+        <li>命名不要重名：公共叫 <code>backend-code-standards</code>，项目叫 <code>company-ops</code> 这种即可。</li>
+      </ul>
+
+      <h3>要让公共层真正“可版本化、跨机器复用”</h3>
+      <p>现在的全局目录只在本机有效。推荐做法：把 18 个公共 Skill 收进一个独立 git 仓库（如 <code>D:\DevProjects\ai-skills</code>），再同步到 <code>~/.trae-cn/skills</code>：</p>
+      <ul>
+        <li>方式 A：在仓库里放同步脚本（复制 / 软链接到 <code>~/.trae-cn/skills</code>），每台机器拉仓后执行一次；</li>
+        <li>方式 B：团队约定把公共 Skill 直接复制进每个项目 <code>.trae/skills/</code>（会重复，但零工具依赖）。</li>
+      </ul>
+      <div class="note warn">公共 Skill = 通用方法论与规范；项目 Skill = 端口、启动命令、库名、账号、踩坑点等“这个项目的事实”。不要把项目事实写进公共层。</div>
+    </section>
+
+    <!-- ============ 2 ============ -->
+    <section id="s2">
+      <h2><span class="sec-no">2</span>MCP：是什么、怎么分层、怎么配</h2>
+
+      <table>
+        <thead><tr><th>层级</th><th>配置位置</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-blue">用户级</span></td><td>TRAE 应用内「设置 → MCP」</td><td>配一次所有项目可用，本机生效</td></tr>
+          <tr><td><span class="tag t-green">项目级</span></td><td><code>&lt;项目&gt;\.trae\mcp.json</code></td><td>随项目 git 走，团队可共享</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">MCP 不是“知识”，而是<strong>外部工具进程</strong>（浏览器、数据库、文件系统等）。Skill 是做法说明书，MCP 是工具箱，两者互不依赖。通用 MCP（chrome-devtools 等）建议用户级配一次；项目专属 MCP（MySQL、Redis 等）放项目 <code>.trae/mcp.json</code>。同名 server 会冲突，避免重名。</div>
+
+      <h3>company 当前配置（已补全的 4 个 server）</h3>
+      <pre id="mcp-json">{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest", "--isolated"]
+    },
+    "filesystem-company": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "D:/DevProjects/company"]
+    },
+    "mysql-company": {
+      "command": "npx",
+      "args": ["-y", "@benborla29/mcp-server-mysql"],
+      "env": {
+        "MYSQL_HOST": "127.0.0.1",
+        "MYSQL_PORT": "3306",
+        "MYSQL_USER": "root",
+        "MYSQL_PASS": "root",
+        "MYSQL_DB": "system_db"
+      }
+    },
+    "redis-company": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-redis"],
+      "env": {
+        "REDIS_URL": "redis://127.0.0.1:6379"
+      }
+    }
+  }
+}<button class="cp" onclick="copyMcp(this)">复制</button></pre>
+
+      <h3>字段含义</h3>
+      <table>
+        <thead><tr><th>字段</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>mcpServers</code></td><td>固定顶层键；里面每个 key 是 server 名（工具名前缀，别重名）</td></tr>
+          <tr><td><code>command</code></td><td>拉起的可执行程序：<code>npx</code> / <code>node</code> / <code>uvx</code> / <code>docker</code></td></tr>
+          <tr><td><code>args</code></td><td>传给 command 的参数；<code>-y</code> 免确认自动下载，后面跟包名和该 server 自己的参数（filesystem 的允许目录、chrome-devtools 的 <code>--isolated</code>）</td></tr>
+          <tr><td><code>env</code></td><td>注入给该进程的环境变量：连接串、账号密码等</td></tr>
+        </tbody>
+      </table>
+
+      <h3>4 个 server 的用途与依赖</h3>
+      <table>
+        <thead><tr><th>Server</th><th>用途</th><th>使用前提</th></tr></thead>
+        <tbody>
+          <tr><td><code>chrome-devtools</code></td><td>浏览器自动化：DOM、控制台、网络、性能</td><td>无（自动拉起）</td></tr>
+          <tr><td><code>filesystem-company</code></td><td>读写本项目目录</td><td>无（自动拉起）</td></tr>
+          <tr><td><code>mysql-company</code></td><td>查本地 <code>system_db</code>（写操作默认关闭，只读）</td><td>先 <code>cd deploy &amp;&amp; docker compose up -d</code></td></tr>
+          <tr><td><code>redis-company</code></td><td>查本地 Redis</td><td>同上，先起中间件</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note warn">
+        <strong>注意：</strong>① 修改 <code>mcp.json</code> 后需重载 / 重启 TRAE 会话，MCP 才会拉起进程；② 远程 HTTP/SSE 型 MCP 把 <code>command/args</code> 换成 <code>"url": "https://..."</code> + 可选 <code>"headers"</code>；③ 当前 <code>mcp.json</code> 含本地明文账号 <code>root/root</code>，仓库要提交远端时请把 <code>.trae/mcp.json</code> 加进 <code>.gitignore</code> 或改成从环境变量读取。
+      </div>
+    </section>
+
+    <!-- ============ 3 ============ -->
+    <section id="s3">
+      <h2><span class="sec-no">3</span>技能是什么、怎么用、Agent 如何组合公共 + 项目能力</h2>
+
+      <h3>技能（Skill）= 一份 SKILL.md 说明书</h3>
+      <ul>
+        <li>开头 <code>name</code> / <code>description</code> 决定“什么时候触发”；</li>
+        <li>正文是步骤、规范、命令，可附带脚本与参考文件（如 <code>mcp-builder/scripts</code>）；</li>
+        <li>它<strong>不会自动执行</strong>，也没有后台训练或绑定，只在被触发时由 Agent 读取并照做。</li>
+      </ul>
+
+      <h3>Agent 的使用链路</h3>
+      <div class="flow">
+        <div class="step"><strong>① 会话启动</strong>加载「全局 18 Skill + 项目 Skill」清单（name + description）</div>
+        <div class="arrow">→</div>
+        <div class="step"><strong>② 匹配意图</strong>按你的话 / 关键词匹配 description，或你点名 Skill</div>
+        <div class="arrow">→</div>
+        <div class="step"><strong>③ 读取正文</strong>加载对应 SKILL.md，按步骤执行</div>
+        <div class="arrow">→</div>
+        <div class="step"><strong>④ 调工具</strong>需要外部能力时加载 MCP（浏览器 / MySQL / Redis）</div>
+      </div>
+
+      <h3>怎么用（不需要指定路径）</h3>
+      <ul>
+        <li>正常提需求，靠 <code>description</code> 命中即可；</li>
+        <li>想点名就用技能名：“用 <code>regression-testing</code> 对这次改动跑回归”；</li>
+        <li><strong>唯一需要给路径的情况</strong>：要 Agent 修改 SKILL.md 本身，例如“打开 <code>C:\Users\ThinkPad\.trae-cn\skills\regression-testing\SKILL.md</code> 补充一节…”。</li>
+      </ul>
+
+      <h3>公共 + 私有如何组合（以 company 为例）</h3>
+      <table>
+        <thead><tr><th>场景</th><th>公共 Skill（怎么做）</th><th>项目 Skill / MCP（本项目事实与工具）</th></tr></thead>
+        <tbody>
+          <tr><td>跑回归</td><td><code>regression-testing</code>：选 P0/P1/P2 用例、留证据、出报告</td><td><code>company-ops</code>：<code>mvn -B -ntp verify</code>、前端 check/lint/typecheck/build</td></tr>
+          <tr><td>浏览器验证</td><td><code>browser-testing-with-devtools</code>：查 DOM/控制台/网络</td><td>MCP <code>chrome-devtools</code>；<code>company-ops</code>：<code>npm run dev</code> 端口 5000</td></tr>
+          <tr><td>安全审计</td><td><code>security-and-hardening</code>：OWASP、输入校验、鉴权会话</td><td><code>company-ops</code>：gateway/auth-service 位置与端口</td></tr>
+          <tr><td>后端规范</td><td><code>backend-code-standards</code>：分层/异常/日志/事务/测试</td><td><code>company-ops</code>：模块划分与 <code>ApiResult</code> 位置</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 4 ============ -->
+    <section id="s4">
+      <h2><span class="sec-no">4</span>18 个公共 Skill 清单</h2>
+      <div class="searchbar">
+        <input id="skillFilter" type="search" placeholder="输入关键词筛选，如 测试 / 前端 / 安全 / git …" oninput="filterSkills()" />
+        <span class="count" id="skillCount">共 18 个</span>
+      </div>
+
+      <h3>A · 规范与审查类</h3>
+      <table class="skill-table">
+        <thead><tr><th>Skill</th><th>具体做什么</th><th>用 company 触发示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>backend-code-standards</code></td><td>Java / Spring Boot 分层、命名、异常、日志、事务、SQL、测试规范</td><td>“按后端规范审查 order-service”</td></tr>
+          <tr><td><code>frontend-code-standards</code></td><td>Vue3 / React + TS 目录、组件、状态、请求层、样式、可访问性规范</td><td>“审查 company-web 是否符合前端规范”</td></tr>
+          <tr><td><code>code-review-and-quality</code></td><td>多维度代码审查（正确性 / 可维护性 / 测试 / 安全等）</td><td>“review 当前改动”</td></tr>
+          <tr><td><code>security-and-hardening</code></td><td>OWASP Top10、输入校验、鉴权会话、依赖与供应链、隐私</td><td>“安全检查网关登录链路”</td></tr>
+          <tr><td><code>accessibility-engineering</code></td><td>WCAG 2.2 AA 审计 + axe-core / 对比度 / 读屏修复</td><td>“审计 company-web 可访问性”</td></tr>
+          <tr><td><code>api-and-interface-design</code></td><td>REST / GraphQL 设计、模块边界、前后端类型契约</td><td>“给订单加取消接口，按接口设计规范来”</td></tr>
+        </tbody>
+      </table>
+
+      <h3>B · 测试与调试类</h3>
+      <table class="skill-table">
+        <thead><tr><th>Skill</th><th>具体做什么</th><th>用 company 触发示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>regression-testing</code></td><td>按影响面选回归用例、执行基线对比、出回归报告</td><td>“对这次改动跑回归”</td></tr>
+          <tr><td><code>test-driven-development</code></td><td>红-绿-重构，先写失败测试再改实现</td><td>“给 OrderService 加取消订单，TDD 做”</td></tr>
+          <tr><td><code>debugging-and-error-recovery</code></td><td>系统化定位根因（复现 → 假设 → 最小修复 → 验证）</td><td>“这个启动报错帮我定位”</td></tr>
+          <tr><td><code>browser-testing-with-devtools</code></td><td>通过 Chrome DevTools MCP 查 DOM / 控制台 / 网络 / 性能</td><td>“打开 5000 验证登录页有没有报错”</td></tr>
+          <tr><td><code>webapp-testing</code></td><td>用 Playwright 操作本地 Web 应用、截图、读浏览器日志</td><td>“用 playwright 测一下 admin 页面”</td></tr>
+        </tbody>
+      </table>
+
+      <h3>C · 工程流程与交付类</h3>
+      <table class="skill-table">
+        <thead><tr><th>Skill</th><th>具体做什么</th><th>用 company 触发示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>git-workflow-and-versioning</code></td><td>分支 / 提交拆分 / PR / 版本发布 / Changelog</td><td>“把当前改动拆成规范提交”</td></tr>
+          <tr><td><code>ci-cd-and-automation</code></td><td>CI/CD 流水线、质量门禁、测试运行器、部署策略</td><td>“给 CI 加个 sdk 打包任务”</td></tr>
+          <tr><td><code>shipping-and-launch</code></td><td>上线前检查表、监控、灰度、回滚</td><td>“出一份上线前 checklist”</td></tr>
+        </tbody>
+      </table>
+
+      <h3>D · 架构、UI 与元技能</h3>
+      <table class="skill-table">
+        <thead><tr><th>Skill</th><th>具体做什么</th><th>用 company 触发示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>documentation-and-adrs</code></td><td>写 ADR、记录决策、检查文档与代码漂移</td><td>“核对 docs 和代码是否还一致”</td></tr>
+          <tr><td><code>frontend-ui-engineering</code></td><td>生产级 UI 实现（布局、组件、状态、WCAG、响应式）</td><td>“把 admin 用户列表做成生产级页面”</td></tr>
+          <tr><td><code>mcp-builder</code></td><td>指导编写 / 改造 MCP Server（FastMCP 或 Node SDK）</td><td>“给项目加一个 MySQL MCP”</td></tr>
+          <tr><td><code>using-agent-skills</code></td><td>元技能：判断当前任务该走哪个 Skill / 流程</td><td>任意任务开始</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 5 ============ -->
+    <section id="s5">
+      <h2><span class="sec-no">5</span>18 个 Skill 在 company 上的演练结果</h2>
+      <div class="note">“调用”机制：Agent 读取 18 个 description，命中后加载对应 SKILL.md 执行。下表为每个 Skill 在 company 的落点与本次真实核对结果；需要起服务 / 改代码的已如实标注。</div>
+      <table>
+        <thead><tr><th>Skill</th><th>company 落点 / 本次演练结果</th></tr></thead>
+        <tbody>
+          <tr><td><code>backend-code-standards</code></td><td><code>order-service</code> 仅 controller / service / dto 3 层 5 个类；统一响应在 <code>common-core/ApiResult</code>；测试 6 个类</td></tr>
+          <tr><td><code>frontend-code-standards</code></td><td>真实运行 <code>npm run check</code> → 架构体检通过：13 个微前端，13 个应用目录；<code>aria-*</code> 使用数为 0（可访问性缺口）</td></tr>
+          <tr><td><code>code-review-and-quality</code></td><td>当前 git 干净（仅 <code>?? .trae/</code>），无 diff 可审；最近提交 <code>7c4167f</code> 为框架加固</td></tr>
+          <tr><td><code>security-and-hardening</code></td><td>网关 JWT 白名单、<code>auth-service</code>；发现 <code>.trae/mcp.json</code> 含明文 <code>root/root</code>，提交前应脱敏或忽略</td></tr>
+          <tr><td><code>accessibility-engineering</code></td><td>全前端 <code>aria-*</code> 命中 0 个文件，属待补项；完整审计需起前端跑 axe（未执行）</td></tr>
+          <tr><td><code>api-and-interface-design</code></td><td><code>company-api/order-api</code> 的 <code>OrderClient</code> + DTO；新增接口先定契约再实现</td></tr>
+          <tr><td><code>regression-testing</code></td><td>后端 <code>mvn -B -ntp verify</code>（30 模块成功，19 用例 0 失败）、前端四连（实跑 check 通过）</td></tr>
+          <tr><td><code>test-driven-development</code></td><td>现有 <code>ArchitectureTest</code> / <code>AuthServiceTest</code> / <code>SysUserServiceTest</code> / <code>MqAutoConfigurationTest</code> 可作模板；本次未改代码未生成用例</td></tr>
+          <tr><td><code>debugging-and-error-recovery</code></td><td>当前无报错可复现，流程就绪未触发执行</td></tr>
+          <tr><td><code>browser-testing-with-devtools</code></td><td>依赖 <code>company-web</code> 起 <code>npm run dev</code>（5000）+ 重载 MCP；后续已实际执行（见第 6 节）</td></tr>
+          <tr><td><code>webapp-testing</code></td><td>需前端 dev server；<code>company-web/node_modules</code> 已存在，可随时起</td></tr>
+          <tr><td><code>git-workflow-and-versioning</code></td><td>仓库 3 个提交、仅 <code>.trae/</code> 未跟踪；拆提交前建议先给 <code>mcp.json</code> 脱敏</td></tr>
+          <tr><td><code>ci-cd-and-automation</code></td><td><code>.github/workflows/ci.yml</code>：Backend（JDK17 <code>mvn -B -ntp verify</code>）+ Frontend（Node20 <code>npm ci → check → lint → typecheck → build</code>）</td></tr>
+          <tr><td><code>shipping-and-launch</code></td><td><code>deploy/k8s/chart</code> + 4 份 values、<code>deploy/docker/Dockerfile</code>、<code>deploy/observability</code>（Prometheus / Grafana / Loki / Jaeger）</td></tr>
+          <tr><td><code>documentation-and-adrs</code></td><td><code>docs/</code> 下 4 篇（backend / frontend / system-module / operations）；目前无 ADR 目录</td></tr>
+          <tr><td><code>frontend-ui-engineering</code></td><td><code>packages/ui/src/index.tsx</code>、<code>apps/system/admin</code>；可复用 build-config 的 Vite 配置</td></tr>
+          <tr><td><code>mcp-builder</code></td><td>已产出 4 个 server 的 <code>.trae/mcp.json</code>（chrome-devtools / filesystem-company / mysql-company / redis-company），JSON 校验通过</td></tr>
+          <tr><td><code>using-agent-skills</code></td><td>已生效：先汇总 18 个 description，再按问题路由到各 Skill</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 6 ============ -->
+    <section id="s6">
+      <h2><span class="sec-no">6</span>4 项完整执行摘要（已实跑）</h2>
+      <p>完整报告见同目录：<a class="doclink" href="2026-12-31-skill-drill-report.html">2026-12-31-skill-drill-report.html</a>（Markdown 源：<code>2026-12-31-skill-drill-report.md</code>）</p>
+
+      <h3>① regression-testing — 通过（有条件）</h3>
+      <ul>
+        <li>后端 <code>mvn -B -ntp verify</code>：30 模块全部 SUCCESS，耗时 2:58；6 个测试类 / 19 用例，失败 0、错误 0、跳过 0；Enforcer 依赖守卫通过；</li>
+        <li>前端：<code>check</code> 通过、<code>lint</code> 0 error 2 warning、<code>typecheck</code> 通过（修复后）、<code>build</code> 成功（140.8s）；</li>
+        <li>过程中修复遗留问题：<code>node_modules/@company/*</code> 软链指向旧路径 <code>D:\DevProjects\snail-system\...</code>，<code>npm install --prefer-offline</code> 后恢复；</li>
+        <li>未覆盖：Docker 未启动，未做中间件联调与成功登录冒烟。</li>
+      </ul>
+
+      <h3>② browser-testing-with-devtools — PASS</h3>
+      <ul>
+        <li>起 <code>npm run dev</code>（14 进程：shell 5000 + 13 微前端），访问 5000 自动跳 <code>/trade/order</code>，标题 <code>Company Console</code>，提示 <code>admin / admin123</code>，输入框可见；</li>
+        <li>提交 <code>admin/admin123</code> → <code>POST /api/auth/login</code> 500（网关未启动，预期）；控制台无 error；</li>
+        <li>发现前端缺陷：空 body 的 500 直接把 <code>Unexpected end of JSON input</code> 暴露给用户，需在请求层做友好兜底。</li>
+      </ul>
+
+      <h3>③ security-and-hardening（auth 登录链路）— 6 条发现</h3>
+      <table>
+        <thead><tr><th>级别</th><th>发现</th><th>修复方向</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-red">高</span></td><td><code>X-Forwarded-For</code> 无条件信任，可绕过每 IP 200 rps 限流、伪造日志 IP</td><td>按可信代理层数解析并清洗 XFF，业务侧只信网关注入值</td></tr>
+          <tr><td><span class="tag t-amber">中</span></td><td>登录无失败次数限制 / 锁定；限流单机内存</td><td>IP + 用户名限流 + 失败退避/锁定，集群换 Redis</td></tr>
+          <tr><td><span class="tag t-amber">中</span></td><td><code>/logout</code> 空实现，JWT 无吊销</td><td>短期 access + refresh，或 jti + Redis 黑名单</td></tr>
+          <tr><td><span class="tag t-amber">中</span></td><td>JWT 密钥有公开默认回退值</td><td>prod 去掉默认值，缺失即启动失败</td></tr>
+          <tr><td><span class="tag t-blue">低</span></td><td><code>/actuator/**</code> 全放行；auth-service 可绕过网关直连</td><td>收紧白名单 / 端口仅内网</td></tr>
+        </tbody>
+      </table>
+
+      <h3>④ backend-code-standards（order-service）— 7 条整改</h3>
+      <table>
+        <thead><tr><th>级别</th><th>问题</th><th>整改</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-red">P0</span></td><td>无行为单测（仅 ArchitectureTest）</td><td>补 <code>OrderServiceTest</code>（404、缓存命中/回源、空值防穿透）</td></tr>
+          <tr><td><span class="tag t-amber">P1</span></td><td>空值防穿透无效（哨兵与未命中都返回 null）</td><td>get 返回 Optional / contains，或写短 TTL 空对象标记</td></tr>
+          <tr><td><span class="tag t-amber">P1</span></td><td>Feign 返回未校验 <code>isSuccess</code></td><td>统一解包，非成功转 <code>SYSTEM_ERROR</code></td></tr>
+          <tr><td><span class="tag t-amber">P1</span></td><td>缺越权校验（任意登录用户可查任意订单）</td><td>校验订单归属当前用户 / 管理员</td></tr>
+          <tr><td><span class="tag t-blue">P2</span></td><td>内存存储 + AtomicLong、缺 <code>@Digits</code>、缺业务日志</td><td>正式化落库 + 分布式 ID + 事务；补校验与日志</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 7 ============ -->
+    <section id="s7">
+      <h2><span class="sec-no">7</span>使用建议与维护</h2>
+
+      <h3>触发语模板</h3>
+      <ul>
+        <li>“用 <code>&lt;skill-name&gt;</code> + 对 &lt;模块/文件&gt; 做 &lt;动作&gt;，输出 &lt;报告形式&gt;” —— 最稳的显式触发；</li>
+        <li>日常直接说意图（“跑回归”“审一下登录”“起前端验证登录页”）也能命中，但命中多个 Skill 时结果更泛；</li>
+        <li>多个 Skill 可叠加：<code>regression-testing</code> + <code>company-ops</code>（公共方法论 + 本项目命令）。</li>
+      </ul>
+
+      <h3>维护清单</h3>
+      <ul>
+        <li><strong>公共层</strong>（18 个）：建议收进独立 git 仓 <code>D:\DevProjects\ai-skills</code> 并写同步脚本到 <code>~/.trae-cn/skills</code>，实现跨机器/团队复用；</li>
+        <li><strong>项目层</strong>（<code>company-ops</code> 等 6 个）：已按同一模板落在各仓库 <code>.trae/skills/</code>，端口/账号/启动命令变化时同步更新；</li>
+        <li><strong>MCP</strong>：通用能力放用户级，项目专属放 <code>.trae/mcp.json</code>；提交前检查明文密码；改完配置需重载会话；</li>
+        <li><strong>安全</strong>：<code>.trae/mcp.json</code> 含 <code>root/root</code>，要么 gitignore，要么改成环境变量注入。</li>
+      </ul>
+
+      <h3>相关文件</h3>
+      <ul>
+        <li>本页：<code>docs/reports/2026-12-31-skill-mcp-agent-archive.html</code></li>
+        <li>演练报告：<a class="doclink" href="2026-12-31-skill-drill-report.html">2026-12-31-skill-drill-report.html</a> / <code>2026-12-31-skill-drill-report.md</code></li>
+        <li>项目 Skill：<code>.trae/skills/company-ops/SKILL.md</code></li>
+        <li>MCP 配置：<code>.trae/mcp.json</code></li>
+        <li>全局 Skill 目录：<code>C:\Users\ThinkPad\.trae-cn\skills\</code></li>
+      </ul>
+    </section>
+
+    <footer>
+      归档生成于 2026-12-31 · Skill + MCP + Agent 使用手册 · company 项目
+    </footer>
+  </main>
+</div>
+
+<script>
+  function filterSkills() {
+    var kw = (document.getElementById('skillFilter').value || '').trim().toLowerCase();
+    var tables = document.querySelectorAll('table.skill-table');
+    var total = 0;
+    tables.forEach(function (table) {
+      table.querySelectorAll('tbody tr').forEach(function (tr) {
+        var hit = !kw || tr.textContent.toLowerCase().indexOf(kw) > -1;
+        tr.style.display = hit ? '' : 'none';
+        if (hit) total++;
+      });
+      var tbody = table.querySelector('tbody');
+      var visible = Array.prototype.some.call(tbody.rows, function (r) { return r.style.display !== 'none'; });
+      table.style.display = visible ? '' : 'none';
+      var prev = table.previousElementSibling;
+      if (prev && prev.tagName === 'H3') prev.style.display = visible ? '' : 'none';
+    });
+    document.getElementById('skillCount').textContent = '共 ' + total + ' 个';
+  }
+  function copyMcp(btn) {
+    var pre = btn.parentElement.cloneNode(true);
+    var b = pre.querySelector('.cp');
+    if (b) b.remove();
+    var text = pre.textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = '复制'; }, 1500);
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+  }
+</script>
+</body>
+</html>
