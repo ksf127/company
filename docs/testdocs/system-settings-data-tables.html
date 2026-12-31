@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统设置 · 模块与数据表关联说明</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --line:#e5e8ee; --text:#1f2d3d; --sub:#5e6b7f;
+    --primary:#2563eb; --pass:#12a150; --pass-bg:#e8f8ef;
+    --warn:#b26a00; --warn-bg:#fff6e5; --info:#0e7490; --info-bg:#e6f6fa;
+    --fail:#c0392b; --fail-bg:#fdecea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",Helvetica,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 60px}
+  header.page{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:28px 30px;margin-bottom:24px}
+  header.page h1{margin:0 0 6px;font-size:24px;letter-spacing:1px}
+  header.page p{margin:2px 0;font-size:13px;opacity:.9}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .meta span{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;font-size:12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:26px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card .k{font-size:12px;color:var(--sub)}
+  .card .v{font-size:24px;font-weight:700;color:var(--primary);margin-top:2px}
+  .card .v.ok{color:var(--pass)}
+  .card .v.warn{color:var(--warn)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:20px}
+  section h2{font-size:17px;margin:0 0 14px;padding-left:10px;border-left:4px solid var(--primary)}
+  section h3{font-size:14px;margin:18px 0 8px;color:var(--text)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.c{white-space:nowrap}
+  .note{font-size:13px;color:var(--sub);margin:0 0 10px}
+  ul{margin:6px 0 0 20px;padding:0;font-size:13px}
+  li{margin:4px 0}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;margin-right:6px}
+  .tag.pass{background:var(--pass-bg);color:var(--pass)}
+  .tag.warn{background:var(--warn-bg);color:var(--warn)}
+  .tag.info{background:var(--info-bg);color:var(--info)}
+  code{background:#f3f5f9;border-radius:4px;padding:1px 5px;font-family:Consolas,monospace;font-size:12px}
+  .flow{font-family:Consolas,monospace;font-size:12.5px;background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:12px 14px;margin:8px 0 4px;white-space:pre-wrap}
+  footer{font-size:12px;color:var(--sub);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>系统设置 · 模块与数据表关联说明</h1>
+    <p>依据 modules-system 后端 Mapper（22 个 XML + 3 个注解 Mapper）、菜单定义脚本（menu_and_dept_manager.sql）与前端页面组件整理。</p>
+    <div class="meta">
+      <span>整理日期：2026-11-23</span>
+      <span>数据库：lev_test（RDS）</span>
+      <span>模块：company-bms-lpb / modules-system</span>
+      <span>范围：系统设置 1 个目录 + 13 个页面（含页内页签）</span>
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="k">系统设置页面</div><div class="v">13</div></div>
+    <div class="card"><div class="k">涉及数据表</div><div class="v">26</div></div>
+    <div class="card"><div class="k">XML Mapper</div><div class="v">22</div></div>
+    <div class="card"><div class="k">old_ 遗留表</div><div class="v warn">21</div></div>
+    <div class="card"><div class="k">无前缀新表</div><div class="v ok">5</div></div>
+  </div>
+
+  <section>
+    <h2>一、结论与关键事实</h2>
+    <ul>
+      <li><b>表名前缀并存：</b>system 模块中，用户 / 角色 / 用户角色关系为无前缀新表（<code>sys_user</code>、<code>sys_role</code>、<code>sys_user_role</code>），其余部门、菜单、字典、参数、岗位、公告、日志、分组、应用、接口等仍使用 <code>old_</code> 前缀遗留表（<code>old_sys_dept</code>、<code>old_sys_menu</code> 等）。lev_test 库中不存在 <code>sys_dept</code> / <code>sys_menu</code> / <code>sys_config</code> / <code>sys_dict_type</code> 等无前缀同名表，因此不能按「去前缀」方式改表名。</li>
+      <li><b>三个注解 Mapper：</b><code>SysSupplierMapper</code>（<code>sys_supplier</code>）、<code>SysUserAppMapper</code>（<code>sys_user_app</code>）、<code>SysUserAccountMapper</code>（<code>sys_user</code> 的 account_type / client_scope 字段）。</li>
+      <li><b>枢纽表：</b><code>sys_user</code>、<code>sys_role</code>、<code>old_sys_dept</code>、<code>old_sys_menu</code> 是跨模块共享度最高的 4 张表；日志类模块通过 <code>user_name</code> / <code>job_num</code> 关联 <code>sys_user</code>。</li>
+      <li><b>页内页签：</b>用户管理（后台用户 / C端用户）、字典管理（字典类型 / 字典数据）、应用管理（应用 / 接口）、数据管理（数据集管理 / 分组管理）、日志管理（操作日志 / 登录日志 / 通知公告）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>二、模块 — 数据表清单</h2>
+    <table>
+      <thead>
+        <tr><th style="width:150px">模块（页面）</th><th style="width:190px">前端组件 / 接口前缀</th><th style="width:150px">主表</th><th>关联表</th><th style="width:170px">后端 Mapper</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>用户管理<br><span class="tag info">后台用户</span></td>
+          <td class="c">system/user/index<br><code>/system/user</code></td>
+          <td><code>sys_user</code></td>
+          <td><code>old_sys_dept</code>（部门）、<code>sys_user_role</code>→<code>sys_role</code>（角色）、<code>old_sys_user_post</code>→<code>old_sys_post</code>（岗位）、<code>old_sys_user_project</code>、<code>old_sys_user_application</code>、<code>old_sys_user_customers</code>、<code>old_sys_user_products</code>（项目/应用/客户/产品绑定）</td>
+          <td>SysUserMapper、SysUserAccountMapper、SysUserRoleMapper、SysUserPostMapper、SysUserProjectMapper、SysUserProductsMapper</td>
+        </tr>
+        <tr>
+          <td>用户管理<br><span class="tag info">C端用户页签</span></td>
+          <td class="c">system/user（页签）<br><code>/system/appUser</code></td>
+          <td><code>sys_user_app</code></td>
+          <td>无（C 端账号独立体系，不参与后台角色/部门）</td>
+          <td>SysUserAppMapper</td>
+        </tr>
+        <tr>
+          <td>角色管理</td>
+          <td class="c">system/role/index<br><code>/system/role</code></td>
+          <td><code>sys_role</code></td>
+          <td><code>sys_user_role</code>→<code>sys_user</code>（已分配用户）、<code>old_sys_role_menu</code>→<code>old_sys_menu</code>（菜单权限）、<code>old_sys_role_dept</code>→<code>old_sys_dept</code>（数据权限）</td>
+          <td>SysRoleMapper、SysRoleMenuMapper、SysRoleDeptMapper、SysUserRoleMapper</td>
+        </tr>
+        <tr>
+          <td>菜单管理</td>
+          <td class="c">system/menu/index<br><code>/system/menu</code></td>
+          <td><code>old_sys_menu</code></td>
+          <td><code>old_sys_role_menu</code>→<code>sys_role</code>、<code>sys_user_role</code>、<code>sys_user</code>（按登录用户装配路由与权限）</td>
+          <td>SysMenuMapper、SysRoleMenuMapper</td>
+        </tr>
+        <tr>
+          <td>部门管理</td>
+          <td class="c">system/dept/index<br><code>/system/dept</code></td>
+          <td><code>old_sys_dept</code></td>
+          <td><code>sys_user</code>（部门人数/删除校验）、<code>old_sys_role_dept</code>（角色数据权限）</td>
+          <td>SysDeptMapper、SysRoleDeptMapper</td>
+        </tr>
+        <tr>
+          <td>岗位管理</td>
+          <td class="c">system/post/index<br><code>/system/post</code></td>
+          <td><code>old_sys_post</code></td>
+          <td><code>old_sys_user_post</code>→<code>sys_user</code>（岗位人员）</td>
+          <td>SysPostMapper、SysUserPostMapper</td>
+        </tr>
+        <tr>
+          <td>字典管理<br><span class="tag info">字典类型 / 字典数据</span></td>
+          <td class="c">system/dictManage/index<br><code>/system/dict</code></td>
+          <td><code>old_sys_dict_type</code>、<code>old_sys_dict_data</code></td>
+          <td><code>old_sys_group</code>（字典类型 <code>group_id</code>，按分组子树过滤）</td>
+          <td>SysDictTypeMapper、SysDictDataMapper</td>
+        </tr>
+        <tr>
+          <td>参数设置</td>
+          <td class="c">system/config/index<br><code>/system/config</code></td>
+          <td><code>old_sys_config</code></td>
+          <td>无（键值参数，按 <code>config_key</code> 读取）</td>
+          <td>SysConfigMapper</td>
+        </tr>
+        <tr>
+          <td>应用管理<br><span class="tag info">应用 / 接口</span></td>
+          <td class="c">system/appInterface/index<br><code>/system/applications</code>、<code>/system/interface</code></td>
+          <td><code>old_sys_applications</code>、<code>old_sys_interface</code></td>
+          <td><code>old_sys_app_interface</code>（应用↔接口多对多）、<code>old_sys_application_access_logs</code>（接口访问日志）</td>
+          <td>SysApplicationsMapper、SysInterfaceMapper、SysAppInterfaceMapper、SysApplicationAccessLogsMapper</td>
+        </tr>
+        <tr>
+          <td>数据管理<br><span class="tag info">数据集管理 / 分组管理</span></td>
+          <td class="c">system/dataManage/index<br><code>/system/dict/type</code>、<code>/system/group</code></td>
+          <td><code>old_sys_dict_type</code>、<code>old_sys_group</code></td>
+          <td><code>old_sys_dict_data</code>（数据集下的字典项）、<code>old_sys_group</code> 自关联父子树（<code>parent_id</code> / <code>ancestors</code>）</td>
+          <td>SysDictTypeMapper、SysGroupMapper</td>
+        </tr>
+        <tr>
+          <td>供应商</td>
+          <td class="c">system/supplier/index<br><code>/system/supplier</code></td>
+          <td><code>sys_supplier</code></td>
+          <td>无（独立档案表，逻辑删除 <code>is_deleted</code>）</td>
+          <td>SysSupplierMapper</td>
+        </tr>
+        <tr>
+          <td>日志管理 · 操作日志</td>
+          <td class="c">system/operlog/index<br><code>/system/operlog</code></td>
+          <td><code>old_sys_oper_log</code></td>
+          <td><code>sys_user</code>（<code>oper_name = user_name</code> 关联）</td>
+          <td>SysOperLogMapper</td>
+        </tr>
+        <tr>
+          <td>日志管理 · 登录日志</td>
+          <td class="c">system/logininfor/index<br><code>/system/logininfor</code></td>
+          <td><code>old_sys_logininfor</code></td>
+          <td><code>sys_user</code>（<code>user_name</code> 或 <code>job_num</code> 关联）</td>
+          <td>SysLogininforMapper</td>
+        </tr>
+        <tr>
+          <td>日志管理 · 通知公告</td>
+          <td class="c">system/notice/index<br><code>/system/notice</code></td>
+          <td><code>old_sys_notice</code></td>
+          <td>无</td>
+          <td>SysNoticeMapper</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">说明：「在线用户」不在系统设置菜单内（属运行监控范畴），本文不展开；<code>old_sys_application_access_logs</code> 目前无独立菜单，由应用管理的接口访问日志能力使用。</p>
+  </section>
+
+  <section>
+    <h2>三、核心关联关系</h2>
+
+    <h3>3.1 账号—角色—菜单—部门（权限主线）</h3>
+    <div class="flow">sys_user (user_id) ──1:N── sys_user_role (user_id, role_id) ──N:1── sys_role (role_id)
+       │                                                              │
+       │ N:1                                                          ├──N:M( old_sys_role_menu )── old_sys_menu (menu_id)
+       └── old_sys_dept (dept_id)                                     └──N:M( old_sys_role_dept )── old_sys_dept (dept_id)</div>
+    <ul>
+      <li>用户的数据范围由 <code>old_sys_role_dept</code> + 部门 <code>ancestors</code> 决定，SysUserMapper 中使用 <code>find_in_set(#{deptId}, ancestors)</code> 取本部门及以下。</li>
+      <li>菜单管理按登录用户装配：<code>old_sys_menu → old_sys_role_menu → sys_user_role → sys_role / sys_user</code>。</li>
+      <li>角色管理页「已分配用户」列表即 <code>sys_role ⟷ sys_user_role ⟷ sys_user</code> 三表连接。</li>
+    </ul>
+
+    <h3>3.2 用户扩展绑定</h3>
+    <div class="flow">sys_user (user_id)
+  ├── old_sys_user_post (user_id, post_id) ── old_sys_post
+  ├── old_sys_user_project (old_sys_user_id, project_id, is_application)
+  ├── old_sys_user_products (old_sys_user_id, products_id)
+  ├── old_sys_user_application (user_id, application)
+  └── old_sys_user_customers (user_id, customers_id)</div>
+
+    <h3>3.3 字典 / 数据集 / 分组</h3>
+    <div class="flow">old_sys_group (group_id, parent_id, ancestors) ──1:N── old_sys_dict_type (group_id) ──1:N── old_sys_dict_data (dict_type)</div>
+
+    <h3>3.4 应用 / 接口 / 访问日志</h3>
+    <div class="flow">old_sys_applications (app_id / id) ──N:M( old_sys_app_interface )── old_sys_interface (id)
+old_sys_application_access_logs (app_id) ──> old_sys_applications</div>
+
+    <h3>3.5 日志与账号</h3>
+    <div class="flow">old_sys_logininfor (user_name, job_num) ──join── sys_user (user_name, job_num)
+old_sys_oper_log (oper_name) ────────────────join── sys_user (user_name)</div>
+  </section>
+
+  <section>
+    <h2>四、跨模块共用表（耦合点）</h2>
+    <table>
+      <thead><tr><th style="width:180px">表</th><th style="width:120px">角色</th><th>被哪些系统设置模块使用</th></tr></thead>
+      <tbody>
+        <tr><td><code>sys_user</code></td><td class="c">账号主表</td><td>用户管理（主）、角色管理（已分配用户）、菜单管理（权限装配）、部门管理（部门人数）、岗位管理（岗位人员）、操作日志、登录日志</td></tr>
+        <tr><td><code>sys_role</code> / <code>sys_user_role</code></td><td class="c">角色及关系</td><td>角色管理（主）、用户管理（分配角色）、菜单管理（角色→菜单）</td></tr>
+        <tr><td><code>old_sys_dept</code></td><td class="c">部门树</td><td>部门管理（主）、用户管理（所属部门）、角色管理（数据权限）、开号校验（上级/下级判断）</td></tr>
+        <tr><td><code>old_sys_menu</code></td><td class="c">菜单/按钮</td><td>菜单管理（主）、角色管理（菜单权限勾选）、左侧路由与按钮权限</td></tr>
+        <tr><td><code>old_sys_group</code></td><td class="c">分组树</td><td>数据管理（分组管理主表）、字典管理（字典类型按分组过滤）</td></tr>
+        <tr><td><code>old_sys_dict_type</code></td><td class="c">字典/数据集</td><td>字典管理（字典类型页签）、数据管理（数据集管理页签）</td></tr>
+        <tr><td><code>old_sys_interface</code></td><td class="c">接口台账</td><td>应用管理（接口页签、应用接口关联）</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>五、old_ 前缀遗留表现状</h2>
+    <p class="note">system 模块仍有 21 张 <code>old_</code> 前缀表被 Mapper 直接引用；改造前需先把数据迁移到无前缀同名表并同步修改 Mapper，不能只改表名。</p>
+    <table>
+      <thead><tr><th style="width:260px">old_ 前缀表</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>old_sys_dept</code> / <code>old_sys_role_dept</code></td><td>部门树 / 角色数据权限</td></tr>
+        <tr><td><code>old_sys_menu</code> / <code>old_sys_role_menu</code></td><td>菜单按钮 / 角色菜单权限</td></tr>
+        <tr><td><code>old_sys_user_post</code> / <code>old_sys_post</code></td><td>用户岗位关系 / 岗位</td></tr>
+        <tr><td><code>old_sys_user_project</code> / <code>old_sys_user_products</code> / <code>old_sys_user_application</code> / <code>old_sys_user_customers</code></td><td>用户绑定的项目 / 产品 / 应用 / 客户</td></tr>
+        <tr><td><code>old_sys_dict_type</code> / <code>old_sys_dict_data</code></td><td>字典类型（兼数据集）/ 字典数据</td></tr>
+        <tr><td><code>old_sys_group</code></td><td>分组树（数据管理）</td></tr>
+        <tr><td><code>old_sys_config</code></td><td>参数设置</td></tr>
+        <tr><td><code>old_sys_notice</code></td><td>通知公告</td></tr>
+        <tr><td><code>old_sys_logininfor</code> / <code>old_sys_oper_log</code></td><td>登录日志 / 操作日志</td></tr>
+        <tr><td><code>old_sys_applications</code> / <code>old_sys_interface</code> / <code>old_sys_app_interface</code> / <code>old_sys_application_access_logs</code></td><td>应用 / 接口 / 应用接口关联 / 访问日志</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>六、附录：本次数据清理结果</h2>
+    <p class="note">清理对象为逻辑删除（del_flag=2 / is_deleted=1）的测试账号、测试部门及其孤儿关联数据；业务日志中的有效记录保留。清理未记录任何账号密码。</p>
+    <table>
+      <thead><tr><th style="width:280px">表</th><th style="width:130px">清理前</th><th style="width:130px">清理后</th><th>处理说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>sys_user</code></td><td>49</td><td>8</td><td>删除 41 条 del_flag=2 的测试账号</td></tr>
+        <tr><td><code>sys_user_role</code></td><td>59</td><td>8</td><td>删除 51 条（含孤儿映射），清理后孤儿为 0</td></tr>
+        <tr><td><code>old_sys_dept</code></td><td>40</td><td>20</td><td>删除 20 条 del_flag=2 的测试部门</td></tr>
+        <tr><td><code>old_sys_logininfor</code></td><td>564</td><td>372</td><td>删除 192 条已删测试账号的登录日志</td></tr>
+        <tr><td><code>sys_user_app</code></td><td>6</td><td>1</td><td>删除 5 条 del_flag=2 的 C 端测试账号</td></tr>
+        <tr><td><code>old_sys_user_application</code></td><td>12</td><td>0</td><td>仅删除孤儿绑定</td></tr>
+        <tr><td><code>old_sys_user_customers</code></td><td>4</td><td>0</td><td>仅删除孤儿绑定</td></tr>
+        <tr><td><code>old_sys_user_products</code></td><td>63</td><td>3</td><td>仅删除孤儿绑定</td></tr>
+        <tr><td><code>old_sys_user_project</code></td><td>20</td><td>1</td><td>仅删除孤儿绑定</td></tr>
+        <tr><td><code>old_sys_role_menu</code> / <code>old_sys_role_dept</code></td><td>—</td><td>无孤儿</td><td>校验通过，未做删除</td></tr>
+      </tbody>
+    </table>
+    <p class="note">清理后 8 个保留账号的角色映射校验正确：admin→1、ewt_*→125、dealer_l1→126、dealer_l2/dealer_store→127。</p>
+  </section>
+
+  <footer>系统设置 · 模块与数据表关联说明 · 2026-11-23</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>comp 电池管理平台 · 模块梳理与大数据架构</title>
+<style>
+  :root{
+    --bg:#0f1419; --bg2:#161b22; --bg3:#1c2330; --line:#2a3442;
+    --tx:#d7e0ea; --tx2:#8b98a8; --acc:#4a9eff; --acc2:#33c48d;
+    --warn:#e6a23c; --err:#f56c6c; --purp:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.75;
+  }
+  #layout{display:flex; min-height:100vh}
+  /* ---------- 侧边栏 ---------- */
+  #side{
+    width:270px; flex:0 0 270px; background:var(--bg2); border-right:1px solid var(--line);
+    position:sticky; top:0; height:100vh; overflow-y:auto; padding:18px 0 40px;
+  }
+  #side h1{font-size:15px; margin:0 0 4px; padding:0 18px; color:#fff; letter-spacing:.5px}
+  #side .sub{font-size:11px; color:var(--tx2); padding:0 18px 14px; border-bottom:1px solid var(--line); margin-bottom:12px}
+  #side a{
+    display:block; padding:5px 18px 5px 18px; color:var(--tx2); text-decoration:none;
+    font-size:12.5px; border-left:2px solid transparent;
+  }
+  #side a:hover{color:#fff; background:#1e2733; border-left-color:var(--acc)}
+  #side a.lv1{color:#c9d6e4; font-weight:600; margin-top:8px; font-size:13px}
+  #side a.lv2{padding-left:32px; font-size:12px}
+  /* ---------- 主内容 ---------- */
+  #main{flex:1; min-width:0; padding:34px 44px 100px; max-width:1240px}
+  header.top{border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:26px}
+  header.top h2{margin:0 0 8px; font-size:26px; color:#fff}
+  header.top .meta{color:var(--tx2); font-size:12.5px}
+  header.top .meta b{color:var(--acc)}
+  h2.sec{
+    font-size:20px; color:#fff; margin:46px 0 16px; padding:10px 0 10px 14px;
+    border-left:4px solid var(--acc); background:linear-gradient(90deg,rgba(74,158,255,.10),transparent);
+  }
+  h3{font-size:16px; color:#e8f0fa; margin:28px 0 10px; padding-bottom:6px; border-bottom:1px dashed var(--line)}
+  h4{font-size:14px; color:var(--acc); margin:20px 0 8px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:22px}
+  li{margin:4px 0}
+  code{
+    background:#1e2633; color:#9ad0ff; padding:1px 6px; border-radius:4px;
+    font-family:Consolas,"Courier New",monospace; font-size:12.5px; word-break:break-all;
+  }
+  pre{
+    background:#131a24; border:1px solid var(--line); border-radius:8px; padding:14px 16px;
+    overflow-x:auto; font-size:12.5px; line-height:1.65;
+  }
+  pre code{background:none; padding:0; color:#c3d3e4}
+  table{width:100%; border-collapse:collapse; margin:12px 0; font-size:12.8px}
+  th{background:#1c2532; color:#b8c9dd; text-align:left; padding:8px 10px; border:1px solid var(--line); font-weight:600}
+  td{padding:7px 10px; border:1px solid var(--line); vertical-align:top; color:#c8d3e0}
+  tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+  .tag{
+    display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px;
+    border:1px solid; margin-right:4px; white-space:nowrap;
+  }
+  .t-ok{color:#33c48d; border-color:#2a6e54; background:rgba(51,196,141,.10)}
+  .t-warn{color:#e6a23c; border-color:#7a5a1e; background:rgba(230,162,60,.10)}
+  .t-err{color:#f56c6c; border-color:#7a2e2e; background:rgba(245,108,108,.10)}
+  .t-info{color:#4a9eff; border-color:#245c94; background:rgba(74,158,255,.10)}
+  .t-pur{color:#a78bfa; border-color:#4c3a80; background:rgba(167,139,250,.10)}
+  .callout{
+    border:1px solid var(--line); border-left:3px solid var(--acc); background:#151d28;
+    padding:12px 16px; border-radius:6px; margin:14px 0;
+  }
+  .callout.warn{border-left-color:var(--warn); background:rgba(230,162,60,.06)}
+  .callout.err{border-left-color:var(--err); background:rgba(245,108,108,.06)}
+  .callout.ok{border-left-color:var(--acc2); background:rgba(51,196,141,.06)}
+  .callout b{color:#fff}
+  /* 流程图 */
+  .flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:0; margin:14px 0}
+  .fbox{
+    background:#182230; border:1px solid var(--line); border-radius:8px;
+    padding:10px 14px; font-size:12.5px; flex:1 1 150px; min-width:120px;
+  }
+  .fbox b{display:block; color:#8fd0ff; margin-bottom:3px; font-size:12.5px}
+  .fbox span{color:var(--tx2); font-size:11.5px; line-height:1.5; display:block}
+  .farrow{display:flex; align-items:center; justify-content:center; width:26px; color:var(--acc); font-size:16px; flex:0 0 26px}
+  .fbox.cloud{border-color:#4c3a80; background:rgba(167,139,250,.08)}
+  .fbox.cloud b{color:#c4b5fd}
+  .fbox.dw{border-color:#2a6e54; background:rgba(51,196,141,.07)}
+  .fbox.dw b{color:#6ee7b7}
+  .fbox.mid{border-color:#245c94; background:rgba(74,158,255,.07)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .card{background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:14px 16px}
+  .card h5{margin:0 0 8px; font-size:13px; color:#fff}
+  .kv{display:flex; gap:10px; font-size:12.5px; padding:3px 0; border-bottom:1px dashed rgba(255,255,255,.05)}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--tx2); flex:0 0 110px}
+  .kv .v{color:#cfdae8; flex:1; word-break:break-all}
+  .qbox{
+    background:#141d28; border:1px solid #245c94; border-radius:10px; padding:18px 22px; margin:18px 0;
+  }
+  .qbox h3{margin-top:0; border:none; color:#8fd0ff; padding:0}
+  .ansline{border-top:1px solid var(--line); margin-top:12px; padding-top:12px}
+  .hl{color:#ffd479}
+  .muted{color:var(--tx2); font-size:12px}
+  @media(max-width:900px){
+    #layout{flex-direction:column}
+    #side{position:relative; width:100%; height:auto; max-height:260px}
+    #main{padding:22px 18px 70px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="layout">
+
+<!-- ================= 侧边栏 ================= -->
+<nav id="side">
+  <h1>Company 模块梳理与大数据架构</h1>
+  <div class="sub">电池管理平台 · BMS / 物联网<br>代码基线：c:\IdeaProjects\company</div>
+  <a href="#s0" class="lv1">0. 文档说明</a>
+  <a href="#s1" class="lv1">1. 整体架构</a>
+  <a href="#s1-1" class="lv2">1.1 系统全景</a>
+  <a href="#s1-2" class="lv2">1.2 后端微服务</a>
+  <a href="#s1-3" class="lv2">1.3 管理端前端</a>
+  <a href="#s1-4" class="lv2">1.4 两个小程序</a>
+  <a href="#s1-5" class="lv2">1.5 大数据链路</a>
+  <a href="#s1-6" class="lv2">1.6 中间件与配置</a>
+  <a href="#s2" class="lv1">2. 三端登录鉴权</a>
+  <a href="#s2-1" class="lv2">2.1 三端与 aud</a>
+  <a href="#s2-2" class="lv2">2.2 用户体系</a>
+  <a href="#s2-3" class="lv2">2.3 登录接口</a>
+  <a href="#s2-4" class="lv2">2.4 Token 与会话</a>
+  <a href="#s2-5" class="lv2">2.5 网关鉴权链路</a>
+  <a href="#s2-6" class="lv2">2.6 路径隔离规则</a>
+  <a href="#s2-7" class="lv2">2.7 锁定与短信</a>
+  <a href="#s2-8" class="lv2">2.8 端侧存储与 401</a>
+  <a href="#s3" class="lv1">3. 设备入库</a>
+  <a href="#s3-1" class="lv2">3.1 设备主表</a>
+  <a href="#s3-2" class="lv2">3.2 入库入口</a>
+  <a href="#s3-3" class="lv2">3.3 入库后动作</a>
+  <a href="#s3-4" class="lv2">3.4 C 端绑定激活</a>
+  <a href="#s4" class="lv1">4. 续费管理</a>
+  <a href="#s4-1" class="lv2">4.1 B 端流程</a>
+  <a href="#s4-2" class="lv2">4.2 表与状态机</a>
+  <a href="#s4-3" class="lv2">4.3 履约与退款</a>
+  <a href="#s4-4" class="lv2">4.4 运营商网关</a>
+  <a href="#s4-5" class="lv2">4.5 定时任务与缓存</a>
+  <a href="#s4-6" class="lv2">4.6 小程序续费</a>
+  <a href="#s5" class="lv1">5. 运动轨迹</a>
+  <a href="#s5-1" class="lv2">5.1 链路与表</a>
+  <a href="#s5-2" class="lv2">5.2 大屏接口</a>
+  <a href="#s5-3" class="lv2">5.3 刷新策略</a>
+  <a href="#s5-4" class="lv2">5.4 坐标与前端</a>
+  <a href="#s6" class="lv1">6. 电子围栏</a>
+  <a href="#s6-1" class="lv2">6.1 表与接口</a>
+  <a href="#s6-2" class="lv2">6.2 判定链路</a>
+  <a href="#s6-3" class="lv2">6.3 幂等与告警</a>
+  <a href="#s7" class="lv1">7. 设备全生命周期流转</a>
+  <a href="#s7-1" class="lv2">7.1 状态枚举</a>
+  <a href="#s7-2" class="lv2">7.2 17 个生命周期节点</a>
+  <a href="#s7-3" class="lv2">7.3 流转单据</a>
+  <a href="#s7-4" class="lv2">7.4 调拨 / 工单 / 报废</a>
+  <a href="#s8" class="lv1">8. 两个问题解答</a>
+  <a href="#s8-1" class="lv2">Q1 大数据实时与大屏</a>
+  <a href="#s8-2" class="lv2">Q2 Flink CDC 同步</a>
+  <a href="#s9" class="lv1">9. 风险与待办汇总</a>
+  <a href="#s10" class="lv1">10. 附：文件索引</a>
+</nav>
+
+<!-- ================= 主内容 ================= -->
+<main id="main">
+
+<header class="top">
+  <h2>Company 电池管理平台 · 模块梳理与大数据架构</h2>
+  <div class="meta">
+    覆盖范围：<b>三端登录鉴权</b> · <b>设备入库</b> · <b>续费管理（B 端 + 小程序）</b> · <b>运动轨迹</b> · <b>电子围栏</b> · <b>设备全生命周期流转</b> · <b>整体架构（Java + 前端 + 小程序 + 大数据）</b><br>
+    大数据口径（已确认为准）：<b>华为云 + Flink + Kafka，端到端约 10 秒实时</b>
+  </div>
+</header>
+
+<!-- ========== 0 ========== -->
+<h2 class="sec" id="s0">0. 文档说明</h2>
+<div class="callout">
+  <b>证据边界</b>：本文所有结论均来自当前仓库 <code>c:\IdeaProjects\company</code> 的只读代码核对（后端 <code>company-bms-lpb</code>、管理端 <code>company-bms-lpb-frontend</code>、小程序 <code>company-bms-lpb-miniapp</code> / <code>company-bms-lpb-miniapp-c</code>）。
+  大数据计算作业（Flink 作业、Flink CDC 同步任务、华为云 IoTDA 规则）<b>不在本仓库内</b>，由华为云侧承载；本文对这部分按已确认口径描述，并对“仓库内可见的部分”与“仓库外（云侧）”分别标注。
+</div>
+<div class="grid2">
+  <div class="card">
+    <h5>仓库内可见（业务侧）</h5>
+    <div class="kv"><span class="k">Kafka 消费</span><span class="v">3 个消费者：<code>Bms4gUplinkMqConsumer</code>、<code>AlarmMqConsumer</code>、<code>FenceMqConsumer</code>；只消费、不生产</span></div>
+    <div class="kv"><span class="k">GaussDB 访问</span><span class="v">动态数据源 <code>@Gauss</code>，全部为只读查询（<code>MonitorScreenGaussMapper</code>、<code>GlobalMonitorGaussMapper</code>、<code>TelemetryQueryService</code>）</span></div>
+    <div class="kv"><span class="k">业务库</span><span class="v">MySQL <code>lev_test</code>，<code>@Master</code>，读写</span></div>
+  </div>
+  <div class="card">
+    <h5>仓库外（华为云侧）</h5>
+    <div class="kv"><span class="k">接入</span><span class="v">华为云 IoTDA 接入设备上报，规则转发到 Kafka</span></div>
+    <div class="kv"><span class="k">实时计算</span><span class="v">Flink 消费 Kafka，10 秒级窗口计算，写 GaussDB 的 dwd / dws / ads 宽表</span></div>
+    <div class="kv"><span class="k">数据同步</span><span class="v">Flink CDC（MySQL binlog）把业务库同步到 GaussDB 数仓</span></div>
+  </div>
+</div>
+
+<!-- ========== 1 ========== -->
+<h2 class="sec" id="s1">1. 整体架构</h2>
+
+<h3 id="s1-1">1.1 系统全景</h3>
+<div class="flow">
+  <div class="fbox mid"><b>三端入口</b><span>Vue3 管理端（PC）<br>管理端小程序（uni-app）<br>C 端小程序（uni-app）</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox mid"><b>网关 gateway :8080</b><span>AuthFilter 鉴权<br>XssFilter / ValidateCodeFilter<br>BlackListUrlFilter / OpenApiRouteFilter</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox mid"><b>auth :9200</b><span>三端登录 / 登出 / 刷新<br>短信验证码 / 注册 / 找回密码</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox mid"><b>modules-lpb :9202</b><span>设备 / 入库 / 续费 / 轨迹 / 围栏 / 工单 / 报废 / 小程序接口 / C 端接口</span></div>
+</div>
+<div class="flow">
+  <div class="fbox"><b>modules-system :9201</b><span>用户、角色、菜单、部门、字典（RuoYi 体系）</span></div>
+  <div class="farrow">+</div>
+  <div class="fbox"><b>visual-monitor :9100</b><span>可视化监控服务（独立模块）</span></div>
+  <div class="farrow">+</div>
+  <div class="fbox"><b>api-api / api-system</b><span>Feign 契约模块，服务间调用</span></div>
+  <div class="farrow">+</div>
+  <div class="fbox"><b>common/*</b><span>core / security / redis / kafka / datasource / datascope / seata / log / sensitive / swagger</span></div>
+</div>
+
+<div class="flow">
+  <div class="fbox cloud"><b>华为云 IoTDA + Flink</b><span>设备上报接入、10s 实时计算、Flink CDC 同步</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox cloud"><b>Kafka</b><span>bms4g_uplink<br>lev_event_level_detail<br>lev_fence_event</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox dw"><b>GaussDB lev_db</b><span>dwd / dws / ads 宽表<br>只读查询</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox dw"><b>modules-lpb</b><span>@Gauss 只读 + Kafka 消费<br>大屏 / 轨迹 / 围栏</span></div>
+</div>
+
+<h3 id="s1-2">1.2 后端微服务与模块</h3>
+<table>
+  <tr><th style="width:150px">模块</th><th style="width:110px">端口</th><th>职责</th><th style="width:230px">关键包/类</th></tr>
+  <tr><td>gateway</td><td>8080</td><td>统一入口、路由、JWT 鉴权、三端路径隔离、XSS、验证码、黑名单、OpenApi 验签</td><td><code>com.company.gateway.filter.AuthFilter</code></td></tr>
+  <tr><td>auth</td><td>9200</td><td>三端登录 / 登出 / 刷新 / 注册 / 短信 / 改密</td><td><code>TokenController</code>、<code>AppTokenController</code>、<code>AppSmsController</code></td></tr>
+  <tr><td>modules-system</td><td>9201</td><td>RuoYi 基础：用户、角色、菜单、部门、字典</td><td><code>sys_user</code> 等</td></tr>
+  <tr><td>modules-lpb</td><td>9202</td><td>业务主模块：设备、入库、续费、轨迹、围栏、工单、报废、调拨、小程序、C 端</td><td><code>com.company.lpb.{device,monitor,operation,miniapp,app,fault,job}</code></td></tr>
+  <tr><td>visual-monitor</td><td>9100</td><td>可视化监控独立服务</td><td>—</td></tr>
+  <tr><td>api / common</td><td>—</td><td>Feign 契约与公共能力（core、security、redis、kafka、datasource、datascope、seata、log、sensitive、swagger）</td><td><code>com.company.common.*</code></td></tr>
+</table>
+<p class="muted">聚合工程：<code>company-bms-lpb</code>（Spring Boot + Spring Cloud Alibaba + JDK 17 + Maven）。</p>
+
+<h3 id="s1-3">1.3 管理端前端（Vue3）</h3>
+<div class="grid2">
+  <div class="card">
+    <h5>技术栈</h5>
+    <div class="kv"><span class="k">框架</span><span class="v">Vue3 + Vite + Element Plus 2.7.6 + Pinia + ECharts</span></div>
+    <div class="kv"><span class="k">Token</span><span class="v">Cookie <code>Admin-Token</code>（<code>utils/auth.js</code>）</span></div>
+    <div class="kv"><span class="k">菜单</span><span class="v">后端 <code>getRouters</code> 动态下发，按钮级 <code>v-hasPermi</code></span></div>
+    <div class="kv"><span class="k">请求</span><span class="v"><code>utils/request.js</code>，401 自动重登</span></div>
+    <div class="kv"><span class="k">地图</span><span class="v">BMapGL，<code>VITE_BAIDU_MAP_AK</code></span></div>
+  </div>
+  <div class="card">
+    <h5>关键页面</h5>
+    <div class="kv"><span class="k">设备</span><span class="v"><code>views/device/DeviceListView.vue</code>、<code>DeviceRenewalView.vue</code>、<code>RenewalOrderTab.vue</code></span></div>
+    <div class="kv"><span class="k">调拨</span><span class="v"><code>views/device/transfer/index.vue</code></span></div>
+    <div class="kv"><span class="k">监控大屏</span><span class="v"><code>views/monitoring/MonitorScreen.vue</code>、<code>GlobalMonitor.vue</code>、<code>RealtimeBms.vue</code></span></div>
+    <div class="kv"><span class="k">运维</span><span class="v"><code>views/operation/{FenceView,OperationTicketView,ScrapView,WarrantyView}.vue</code></span></div>
+    <div class="kv"><span class="k">工况回放</span><span class="v"><code>views/fault/WorkingConditionReplayView.vue</code></span></div>
+  </div>
+</div>
+
+<h3 id="s1-4">1.4 两个小程序</h3>
+<table>
+  <tr><th style="width:180px">项目</th><th style="width:100px">定位</th><th>登录方式</th><th>核心能力</th><th style="width:200px">接口前缀</th></tr>
+  <tr>
+    <td><code>company-bms-lpb-miniapp</code></td><td><span class="tag t-info">管理端</span></td>
+    <td>账号密码，<code>/auth/app/staff/login</code>；token 存 uni storage <code>token</code> + <code>sessionUser</code></td>
+    <td>出入库、售后服务、维保开/关、批量检测、生产、设备查询、工作台</td>
+    <td><code>/operation/stock/*</code>、<code>/operation/after-sale</code>、<code>/operation/maintain/*</code>、<code>/operation/batch/*</code></td>
+  </tr>
+  <tr>
+    <td><code>company-bms-lpb-miniapp-c</code></td><td><span class="tag t-pur">C 端</span></td>
+    <td>短信登录 / 密码登录 / 注册 / 重置密码，<code>/auth/app/sms/**</code>；微信登录为占位</td>
+    <td>扫码绑定电池、套餐与续费、账单、支付记录</td>
+    <td><code>/app/battery/*</code>、<code>/app/payment/*</code></td>
+  </tr>
+</table>
+<p class="muted">uni-app Vue3 + TypeScript；请求封装为 <code>utils/request.ts</code>。</p>
+
+<h3 id="s1-5">1.5 大数据链路（华为云 + Flink + Kafka，10 秒级）</h3>
+<div class="flow">
+  <div class="fbox"><b>设备 / BMS</b><span>4G 模组上报</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox cloud"><b>华为云 IoTDA</b><span>设备接入、规则引擎转发</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox cloud"><b>Kafka</b><span>bms4g_uplink · lev_event_level_detail · lev_fence_event</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox cloud"><b>Flink 实时计算</b><span>10s 级处理 / 窗口</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox dw"><b>GaussDB lev_db</b><span>dwd / dws / ads</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox dw"><b>lpb 只读查询</b><span>大屏、轨迹、统计</span></div>
+</div>
+<h4>业务侧 3 个 Kafka 消费者</h4>
+<table>
+  <tr><th>Topic</th><th>消费者</th><th>作用</th><th style="width:180px">代码位置</th></tr>
+  <tr><td><code>bms4g_uplink</code></td><td><code>Bms4gUplinkMqConsumer</code></td><td>设备上行数据消费（concurrency=1）</td><td><code>lpb/operation/mq/</code></td></tr>
+  <tr><td><code>lev_event_level_detail</code></td><td><code>AlarmMqConsumer</code></td><td>告警事件写入、告警计数</td><td><code>lpb/fault/mq/</code></td></tr>
+  <tr><td><code>lev_fence_event</code></td><td><code>FenceMqConsumer</code></td><td>围栏进出判定结果落告警</td><td><code>lpb/operation/mq/</code></td></tr>
+</table>
+<div class="callout warn">
+  <b>方向说明</b>：业务侧 <code>KafkaProducerService</code> 存在但<b>无任何业务调用点</b>，即业务服务只做 Kafka 消费，不向 Kafka 生产数据；所有实时计算与同步均在华为云侧 Flink 完成。仓库内没有 Flink 作业代码、Flink CDC 配置、docker-compose 或部署脚本，仅在两处注释中提到“大数据 Flink”。
+</div>
+<h4>GaussDB 中可见的数据表</h4>
+<table>
+  <tr><th>表</th><th>用途</th><th>使用方</th></tr>
+  <tr><td><code>dwd.dwd_lev_iot_prm_real</code></td><td>设备实时参数明细（ROW_NUMBER 取最新一条）</td><td><code>MonitorScreenGaussMapper</code></td></tr>
+  <tr><td><code>dwd.dwd_lev_iot_prm_hour</code></td><td>小时粒度参数</td><td>大屏 / 统计</td></tr>
+  <tr><td><code>dwd.dwd_lev_iot_prm_trajectory</code></td><td>轨迹点数据</td><td>轨迹查询 / 回放</td></tr>
+  <tr><td><code>dws.dws_lev_iot_heartbeat_hour</code></td><td>心跳小时汇总（在线率等）</td><td>大屏统计</td></tr>
+  <tr><td><code>dwd.dwd_lev_iot_device_status</code></td><td>设备状态宽表</td><td>大屏设备列表</td></tr>
+</table>
+
+<h3 id="s1-6">1.6 中间件与配置</h3>
+<table>
+  <tr><th style="width:140px">组件</th><th style="width:180px">版本 / 标识</th><th>用途</th></tr>
+  <tr><td>Nacos</td><td>2.5.3，namespace=dev/test</td><td>注册中心 + 配置中心，共享配置 <code>application-${profile}.yml</code></td></tr>
+  <tr><td>Redis</td><td>7.4</td><td>登录会话、验证码、缓存、告警计数</td></tr>
+  <tr><td>MySQL</td><td>8.0，库 <code>lev_test</code></td><td>业务主库（<code>@Master</code>）</td></tr>
+  <tr><td>GaussDB</td><td>库 <code>lev_db</code></td><td>数仓库，动态数据源 <code>@Gauss</code> 只读</td></tr>
+  <tr><td>Kafka</td><td>消费组 <code>lpb-$PROFILE</code></td><td>上行数据 / 告警 / 围栏事件消费</td></tr>
+  <tr><td>MinIO</td><td>bucket <code>company-bms-lpb</code></td><td>文件对象存储</td></tr>
+  <tr><td>xxl-job</td><td><code>@XxlJob("accountExpired")</code></td><td>任务调度（<code>modules-xxl</code> 已注释）</td></tr>
+  <tr><td>Sentinel</td><td>网关流控 <code>sentinel-gateway</code></td><td>限流降级</td></tr>
+  <tr><td>Seata</td><td>仅依赖</td><td>未见 <code>@GlobalTransactional</code> 实际使用</td></tr>
+</table>
+
+<!-- ========== 2 ========== -->
+<h2 class="sec" id="s2">2. 三端登录鉴权</h2>
+
+<h3 id="s2-1">2.1 三端与 aud</h3>
+<table>
+  <tr><th style="width:110px">端</th><th style="width:90px">aud</th><th>登录入口</th><th>用户表</th><th>Token 存储</th></tr>
+  <tr><td>PC 管理端</td><td><code>admin</code></td><td><code>/auth/login</code></td><td><code>sys_user</code></td><td>Cookie <code>Admin-Token</code></td></tr>
+  <tr><td>管理端小程序</td><td><code>miniapp</code></td><td><code>/auth/app/staff/login</code></td><td><code>sys_user</code>（员工）</td><td>uni storage <code>token</code></td></tr>
+  <tr><td>C 端小程序</td><td><code>app</code></td><td><code>/auth/app/sms/login</code>、<code>/auth/app/login/password</code></td><td><code>sys_user_app</code></td><td>uni storage <code>token</code></td></tr>
+</table>
+<p class="muted">常量定义：<code>SecurityConstants.AUD_ADMIN / AUD_APP / AUD_MINIAPP</code>。</p>
+
+<h3 id="s2-2">2.2 用户体系（双表）</h3>
+<div class="grid2">
+  <div class="card">
+    <h5>sys_user（内部 / 管理侧）</h5>
+    <div class="kv"><span class="k">accountType</span><span class="v"><code>internal</code> 内部 / <code>dealer</code> 经销商</span></div>
+    <div class="kv"><span class="k">clientScope</span><span class="v"><code>both</code> / <code>app</code>，控制是否可登录 C 端</span></div>
+    <div class="kv"><span class="k">适用端</span><span class="v">admin、miniapp（以及 clientScope=app/both 的 app 端）</span></div>
+  </div>
+  <div class="card">
+    <h5>sys_user_app（C 端独立表）</h5>
+    <div class="kv"><span class="k">标识</span><span class="v">手机号为主，独立注册体系</span></div>
+    <div class="kv"><span class="k">登录</span><span class="v">短信验证码 / 密码 / 注册 / 重置密码</span></div>
+    <div class="kv"><span class="k">错误计数</span><span class="v"><code>pwd_err_cnt:app:{userName}</code></span></div>
+  </div>
+</div>
+
+<h3 id="s2-3">2.3 登录接口清单</h3>
+<table>
+  <tr><th style="width:120px">端</th><th style="width:230px">接口</th><th>说明</th><th style="width:230px">控制器</th></tr>
+  <tr><td>PC</td><td><code>POST /auth/login</code></td><td>账号密码登录，返回 JWT</td><td><code>TokenController</code></td></tr>
+  <tr><td>PC</td><td><code>POST /auth/logout</code></td><td>删除 Redis 会话</td><td><code>TokenController</code></td></tr>
+  <tr><td>PC</td><td><code>POST /auth/refresh</code></td><td>刷新 Token</td><td><code>TokenController</code></td></tr>
+  <tr><td>C 端</td><td><code>POST /auth/app/login</code>、<code>/auth/app/login/password</code></td><td>短信登录 / 密码登录</td><td><code>AppTokenController</code></td></tr>
+  <tr><td>C 端</td><td><code>POST /auth/app/sms/send</code>、<code>/verify</code>、<code>/login</code>、<code>/register</code>、<code>/password/reset</code></td><td>验证码全流程</td><td><code>AppSmsController</code></td></tr>
+  <tr><td>C 端</td><td><code>POST /auth/app/register</code>、<code>/auth/app/password/change</code></td><td>注册 / 改密</td><td><code>AppTokenController</code></td></tr>
+  <tr><td>C 端</td><td><code>POST /auth/app/login/wechat</code></td><td><span class="tag t-warn">占位</span>微信登录未实现</td><td><code>AppTokenController</code></td></tr>
+  <tr><td>管理端小程序</td><td><code>POST /auth/app/staff/login</code></td><td>员工账号登录（aud=miniapp）</td><td><code>AppTokenController</code></td></tr>
+  <tr><td>管理端小程序</td><td><code>DELETE /auth/app/logout</code></td><td>登出（网关对 miniapp 的例外放行项）</td><td><code>AppTokenController</code></td></tr>
+</table>
+
+<h3 id="s2-4">2.4 Token 生成与会话</h3>
+<table>
+  <tr><th style="width:190px">项</th><th>说明</th></tr>
+  <tr><td>Token 类型</td><td>JWT，claims：<code>user_key</code>、<code>aud</code>、<code>user_id</code>、<code>username</code>、<code>client_scope</code></td></tr>
+  <tr><td>Redis 会话 Key</td><td><code>login_tokens:{aud}:{userKey}</code></td></tr>
+  <tr><td>有效期</td><td><code>TOKEN_EXPIRE_TIME = 720</code> 分钟</td></tr>
+  <tr><td>自动续期</td><td>剩余有效期 ≤ 120 分钟时，校验通过后自动续期</td></tr>
+  <tr><td>请求头注入</td><td>网关验签后向下游注入 <code>user_key</code>、<code>user_id</code>、<code>username</code>、<code>aud</code>、<code>client_scope</code></td></tr>
+  <tr><td>服务内获取</td><td><code>AuthUtil</code> / <code>AuthLogic</code> 从请求头读取</td></tr>
+  <tr><td>二次校验</td><td><code>AppAudInterceptor</code> 在业务服务内对 aud 再校验一次</td></tr>
+</table>
+<pre><code># 登录时序
+端  --POST /auth/xxx/login-->  gateway(AuthFilter: 白名单放行)
+                              --> auth: SysLoginService / AppLoginService
+                                  - 校验账号/密码（密码错误计数 5 次锁 10 分钟）
+                                  - TokenService.createToken(loginUser, aud)
+                                    · JwtUtils 生成 JWT
+                                    · Redis SET login_tokens:{aud}:{userKey}  TTL=720min
+                              <-- { token, expiresIn }
+端  --携带 Authorization: Bearer token--> gateway(AuthFilter)
+                                  - 解析 JWT -> aud -> 路径隔离校验
+                                  - Redis 取 login_tokens:{aud}:{userKey}，不存在=401
+                                  - 剩余 ≤120min -> 续期
+                                  - 注入请求头 -> 路由到下游</code></pre>
+
+<h3 id="s2-5">2.5 网关鉴权链路（AuthFilter，order = -200）</h3>
+<div class="flow">
+  <div class="fbox"><b>1. OpenApi 验签</b><span>OpenApiRouteFilter（-300）先验签，命中则放行</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>2. 内置匿名</b><span><code>ANONYMOUS_PATHS</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>3. Nacos 白名单</b><span>配置 whites 列表</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>4. JWT 解析</b><span>取 token、aud</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>5. 路径隔离</b><span>按 aud 判定能否访问</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>6. Redis 会话</b><span>校验 / 续期 / 注入头</span></div>
+</div>
+<h4>内置匿名路径 ANONYMOUS_PATHS</h4>
+<pre><code>/auth/app/sms/**
+/auth/app/login/**
+/auth/app/password/**
+/auth/app/register
+/auth/app/staff/login</code></pre>
+<p class="muted">其他过滤器：<code>OpenApiRouteFilter</code>(-300)、<code>ValidateCodeFilter</code>、<code>BlackListUrlFilter</code>、<code>XssFilter</code>(-100)。</p>
+
+<h3 id="s2-6">2.6 三端路径隔离规则</h3>
+<table>
+  <tr><th style="width:130px">调用端 aud</th><th>可访问范围</th></tr>
+  <tr><td><code>app</code></td><td>仅 <code>/app/**</code> 与 <code>/auth/app/**</code></td></tr>
+  <tr><td><code>miniapp</code></td><td>仅 <code>SHARED_PATH_PREFIXES</code> + <code>SHARED_POST_PATHS</code>（白名单式），另有例外 <code>DELETE /auth/app/logout</code></td></tr>
+  <tr><td><code>admin</code></td><td>不设前缀限制（按菜单与 <code>@RequiresPermissions</code> 控制）</td></tr>
+</table>
+<h4>SHARED_PATH_PREFIXES（管理端小程序可用前缀）</h4>
+<pre><code>/dashboard/overview
+/operation/staff
+/operation/dealer
+/operation/batch
+/operation/maintain
+/operation/device
+/operation/ticket
+/device/transfer
+/device/list/shipment-batches
+
+# SHARED_POST_PATHS（管理端小程序可用 POST）
+/fault/faultTicket
+/operation/after-sale
+/operation/stock</code></pre>
+<div class="callout">
+  <b>设计要点</b>：管理端小程序采用“<b>显式白名单 + 按前缀放行</b>”，C 端采用“<b>目录级隔离</b>（仅 /app、/auth/app）”，管理端 PC 不做前缀隔离，而是靠后端权限注解与前端 <code>v-hasPermi</code>。
+</div>
+
+<h3 id="s2-7">2.7 密码错误锁定与短信验证码</h3>
+<div class="grid2">
+  <div class="card">
+    <h5>密码错误锁定</h5>
+    <div class="kv"><span class="k">管理侧 Key</span><span class="v"><code>pwd_err_cnt:{username}</code></span></div>
+    <div class="kv"><span class="k">C 端 Key</span><span class="v"><code>pwd_err_cnt:app:{userName}</code></span></div>
+    <div class="kv"><span class="k">策略</span><span class="v">连续 5 次失败锁定 10 分钟</span></div>
+  </div>
+  <div class="card">
+    <h5>短信验证码</h5>
+    <div class="kv"><span class="k">通道</span><span class="v">阿里云号码认证（<code>AliyunSmsServiceImpl</code>）</span></div>
+    <div class="kv"><span class="k">规格</span><span class="v">6 位数字，有效期 300 秒，60 秒发送间隔</span></div>
+    <div class="kv"><span class="k">用途</span><span class="v">登录、注册、重置密码</span></div>
+  </div>
+</div>
+
+<h3 id="s2-8">2.8 端侧存储与 401 处理</h3>
+<table>
+  <tr><th style="width:140px">端</th><th>Token 存储</th><th>请求封装</th><th>鉴权失效处理</th></tr>
+  <tr><td>PC 管理端</td><td>Cookie <code>Admin-Token</code>（<code>utils/auth.js</code>）</td><td><code>utils/request.js</code></td><td>401 清 Token 并跳登录页</td></tr>
+  <tr><td>管理端小程序</td><td>uni storage <code>token</code> + <code>sessionUser</code></td><td><code>miniapp/utils/request.ts</code></td><td>拦截器识别 401 回登录页</td></tr>
+  <tr><td>C 端小程序</td><td>uni storage <code>token</code></td><td><code>miniapp-c/utils/request.ts</code></td><td>拦截器识别 401 回登录页</td></tr>
+</table>
+
+<div class="callout warn">
+  <b>鉴权相关风险</b>
+  <ul style="margin:6px 0 0">
+    <li>微信支付回调 <code>/device/renewal/order/notify</code> 未在网关白名单中，外部回调可能被鉴权拦截。</li>
+    <li>C 端微信登录为占位接口，C 端微信支付链路未闭环（无 openid 获取、无 <code>uni.requestPayment</code>）。</li>
+    <li>运维类接口（如 <code>/operation/fence/**</code>）存在免登录入口设计，需确认是否与网关匿名策略一致。</li>
+  </ul>
+</div>
+
+<!-- ========== 3 ========== -->
+<h2 class="sec" id="s3">3. 设备入库</h2>
+
+<h3 id="s3-1">3.1 设备主表 dev_device 关键字段</h3>
+<table>
+  <tr><th style="width:200px">字段</th><th>含义</th></tr>
+  <tr><td><code>pack_serial_no</code></td><td>PACK SN（电池包唯一序列号，业务主标识）</td></tr>
+  <tr><td><code>bms_board_sn</code></td><td>BMS 板序列号</td></tr>
+  <tr><td><code>sim_iccid</code></td><td>SIM 卡 ICCID</td></tr>
+  <tr><td><code>ble_mac</code></td><td>蓝牙 MAC</td></tr>
+  <tr><td><code>full_lifecycle_status</code></td><td>全生命周期状态：1 入库 / 2 出库中 / 3 已分配 / 4 已售出 / 5 维修中 / 6 待回收 / 7 回收中 / 8 已回收 / 9 已报废</td></tr>
+  <tr><td><code>activation_status</code></td><td>激活状态：0 未激活 / 1 成功 / 2 失败 / 3 已激活</td></tr>
+  <tr><td><code>maintenance_status</code></td><td>维保状态</td></tr>
+  <tr><td><code>warranty_status</code></td><td>质保状态：1 有效 / 2 到期 / 3 失效 / 4 注销</td></tr>
+  <tr><td><code>warranty_*</code></td><td>质保起止时间等字段</td></tr>
+  <tr><td><code>terminal_phone</code></td><td>终端绑定手机号</td></tr>
+</table>
+<div class="callout warn">
+  <b>已知不一致</b>：数据库字典注释中的 <code>full_lifecycle_status</code> 枚举含义与代码枚举（<code>DeviceLifecycleStatus</code>）存在差异，以代码枚举为准，需补充字典校正。
+</div>
+
+<h3 id="s3-2">3.2 入库入口</h3>
+<table>
+  <tr><th style="width:170px">入口</th><th style="width:240px">接口</th><th>说明</th><th style="width:150px">生命周期节点</th></tr>
+  <tr><td>管理后台新增</td><td><code>POST /device/list</code></td><td>单条写入 <code>dev_device</code></td><td><code>DEVICE_IMPORT</code>（source=ADMIN）</td></tr>
+  <tr><td>管理后台 Excel 导入</td><td><code>/device/list/importFile</code></td><td>批量导入，单次 ≤ 5000 行；<span class="tag t-warn">限制不一致</span>后端 20MB / 前端 5MB</td><td><code>DEVICE_IMPORT</code>（source=EXCEL_IMPORT）</td></tr>
+  <tr><td>PC 提报</td><td><code>POST /pc/device/submit</code></td><td>PC 端提交设备信息，带事务 <code>PcDeviceSubmitTx</code></td><td><code>DEVICE_IMPORT</code>（source=PC_SUBMIT）</td></tr>
+  <tr><td>管理端小程序出库</td><td><code>POST /operation/stock/outbound</code></td><td>置 <code>full_lifecycle_status=2</code>（出库中）</td><td><code>DEVICE_ALLOCATE</code></td></tr>
+  <tr><td>管理端小程序入库</td><td><code>POST /operation/stock/inbound</code></td><td>置 <code>full_lifecycle_status=1</code>（入库）</td><td><code>DEVICE_TRANSFER_IN</code></td></tr>
+  <tr><td>调拨单入库</td><td><code>PUT /device/transfer/{id}/inbound</code></td><td>调拨单确认入库</td><td>—</td></tr>
+  <tr><td>批量检测</td><td><code>POST /operation/batch/check</code></td><td>写 <code>operation_batch_check_record</code> / <code>operation_batch_check_item</code></td><td>—</td></tr>
+  <tr><td>维保开/关</td><td><code>POST /operation/maintain/open</code> / <code>close</code></td><td>维保状态变更</td><td>—</td></tr>
+  <tr><td>售后</td><td><code>POST /operation/after-sale/create</code></td><td>创建售后单</td><td>—</td></tr>
+</table>
+<div class="callout err">
+  <b>风险</b>：管理端小程序出库 / 入库接口<b>无前置状态校验</b>，任意设备都可能被直接改为 1 或 2，缺少状态机约束。
+</div>
+
+<h3 id="s3-3">3.3 入库后的链路与记录</h3>
+<div class="flow">
+  <div class="fbox"><b>录入</b><span>后台新增 / Excel / PC 提报 / 小程序扫码</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>写 dev_device</b><span>初始化生命周期状态、激活状态、质保状态</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>写操作日志</b><span><code>operation_warranty_lifecycle</code> 节点 <code>DEVICE_IMPORT</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>后续流转</b><span>出库 → 调拨 → 分配 → 绑激活 → 使用</span></div>
+</div>
+<p><code>operation_warranty_lifecycle</code> 是全生命周期的统一流水表，入库、出库、调拨、激活、绑定等节点均写入这里，source 字段区分来源（ADMIN / EXCEL_IMPORT / PC_SUBMIT 等），由 <code>DeviceLifecycleRecorder</code> 统一落库。</p>
+
+<h3 id="s3-4">3.4 C 端扫码绑定与首次激活</h3>
+<div class="flow">
+  <div class="fbox"><b>C 端扫码</b><span>扫 PACK SN 二维码</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b><code>POST /battery/bind</code></b><span><code>AppBatteryController</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>写绑定关系</b><span><code>operation_warranty_device</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>首次绑定激活</b><span><code>activation_status=1</code><br><code>full_lifecycle_status=4</code>（已售出）</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>写日志</b><span><code>operation_warranty_activate_log</code><br>生命周期：<code>DEVICE_ACTIVATE</code> / <code>DEVICE_BIND</code></span></div>
+</div>
+
+<!-- ========== 4 ========== -->
+<h2 class="sec" id="s4">4. 续费管理（B 端 + 小程序）</h2>
+
+<h3 id="s4-1">4.1 B 端续费流程</h3>
+<div class="flow">
+  <div class="fbox"><b>1. 预览</b><span><code>POST /device/renewal/order/preview</code><br>按套餐与价格表算价</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>2. 下单</b><span><code>POST /device/renewal/order/create</code><br>写 <code>dev_renewal_order</code> + item</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>3. 支付</b><span>微信 Native 二维码<br><code>WECHAT_NATIVE</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>4. 轮询</b><span>前端 2s 轮询 <code>/status</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>5. 履约</b><span><code>RenewalFulfillService</code><br>调运营商网关充值</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>6. 结果</b><span>更新 <code>dev_device.sim_expire_time</code><br>upsert <code>dev_renewal</code></span></div>
+</div>
+<p class="muted">价格表 <code>biz_renewal_price</code>：<code>subject_type</code> 0 C 端共享 / 2 部门 / 3 用户 / 9 套餐类型；<code>reserve_int1</code> 1 表示 B 端、2 表示 C 端。</p>
+<p class="muted">支付配置：<code>WechatPayProperties</code>，mock 模式判定 <code>isMock() = !enabled &amp;&amp; mockEnabled</code>，mock 下直接视为支付成功。</p>
+
+<h3 id="s4-2">4.2 表与状态机</h3>
+<table>
+  <tr><th style="width:210px">表</th><th>关键状态字段</th></tr>
+  <tr>
+    <td><code>dev_renewal_order</code></td>
+    <td>
+      <code>pay_status</code>：0 待支付 / 1 已支付 / 2 失败 / 3 关闭 / 4 已退款<br>
+      <code>fulfill_status</code>：0~4（履约阶段）<br>
+      <code>order_source</code>：1 后台 / 2 小程序<br>
+      <code>pay_channel</code>：<code>WECHAT_NATIVE</code> / <code>WECHAT_JSAPI</code>
+    </td>
+  </tr>
+  <tr>
+    <td><code>dev_renewal_order_item</code></td>
+    <td>
+      <code>item_status</code>：0~4<br>
+      <code>refund_status</code>：0~3<br>
+      <code>package_type</code>：1 月 / 2 季 / 3 年（item 口径）
+    </td>
+  </tr>
+  <tr>
+    <td><code>dev_renewal</code></td>
+    <td><code>card_status</code>：3 使用中 / 4 停机 / 5 销户</td>
+  </tr>
+  <tr>
+    <td><code>biz_renewal_price</code></td>
+    <td><code>subject_type</code>、<code>reserve_int1</code>（1 B 端 / 2 C 端）</td>
+  </tr>
+</table>
+
+<h3 id="s4-3">4.3 履约与退款</h3>
+<div class="grid2">
+  <div class="card">
+    <h5>履约 RenewalFulfillService</h5>
+    <div class="kv"><span class="k">重试</span><span class="v">最多 3 次</span></div>
+    <div class="kv"><span class="k">结果落地</span><span class="v">更新 <code>dev_device.sim_expire_time</code></span></div>
+    <div class="kv"><span class="k">卡状态</span><span class="v">upsert <code>dev_renewal</code>，并缓存卡状态 3（使用中）</span></div>
+  </div>
+  <div class="card">
+    <h5>退款 RenewalRefundService</h5>
+    <div class="kv"><span class="k">入口</span><span class="v"><code>device:renewal:refund</code></span></div>
+    <div class="kv"><span class="k">状态字段</span><span class="v">item <code>refund_status</code> 0~3，order <code>pay_status=4</code></span></div>
+  </div>
+</div>
+<div class="callout warn">
+  <b>已知缺陷</b>：<code>dev_renewal</code> 的 upsert 存在历史缺陷（需核查唯一键/更新条件）；退款状态流转缺少统一的状态机校验。
+</div>
+
+<h3 id="s4-4">4.4 运营商充值网关</h3>
+<table>
+  <tr><th style="width:190px">Gateway</th><th style="width:120px">运营商</th><th>说明</th></tr>
+  <tr>
+    <td><code>CmccSimRechargeGateway</code></td><td>移动（OneLink-CT V5）</td>
+    <td>token 接口 <code>/v5/ec/get/token</code>，套餐订购 <code>gprspackage-order</code> 等</td>
+  </tr>
+  <tr>
+    <td><code>CuccSimRechargeGateway</code></td><td>联通（格物 CMP）</td>
+    <td>SM3 签名；<code>wsAddPlanInLastQueue</code> / <code>wsBeginQueue</code>；<code>wsGetTerminalDetails</code> / <code>wsEditTerminal</code></td>
+  </tr>
+  <tr>
+    <td><code>LocalSimRechargeGateway</code></td><td>本地兜底</td>
+    <td>开发/测试环境兜底实现</td>
+  </tr>
+</table>
+<p class="muted">路由：<code>OperatorResolver</code> + <code>SimRechargeGatewayRouter</code>，按 SIM 运营商选择网关；配置见 <code>RenewalOperatorProperties</code>。</p>
+
+<h3 id="s4-5">4.5 定时任务与缓存</h3>
+<div class="grid2">
+  <div class="card">
+    <h5>RenewalOrderJob（6 个定时任务）</h5>
+    <div class="kv"><span class="k">职责</span><span class="v">订单超时关闭、支付状态轮询同步、履约补偿、卡状态刷新等</span></div>
+    <div class="kv"><span class="k">代码</span><span class="v"><code>lpb/job/RenewalOrderJob.java</code></span></div>
+  </div>
+  <div class="card">
+    <h5>缓存</h5>
+    <div class="kv"><span class="k">在线设备</span><span class="v"><code>renewal:cache:online:deviceIds</code>，TTL 5 分钟</span></div>
+    <div class="kv"><span class="k">卡状态</span><span class="v"><code>renewal:cache:card:status</code>，TTL 40 分钟</span></div>
+    <div class="kv"><span class="k">代码</span><span class="v"><code>RenewalCacheService</code>、<code>RenewalCacheProperties</code></span></div>
+  </div>
+</div>
+
+<h3 id="s4-6">4.6 小程序续费</h3>
+<table>
+  <tr><th style="width:170px">端</th><th>能力</th><th>说明</th></tr>
+  <tr><td>管理端小程序</td><td><span class="tag t-warn">无续费功能</span></td><td>仅设备出入库、售后、维保、批量检测等；不包含续费入口</td></tr>
+  <tr><td>C 端小程序</td><td>套餐 / 当前套餐 / 续费记录 / 充值</td><td>
+    接口：<code>/app/payment/packages</code>、<code>/app/payment/current-plan</code>、<code>/app/payment/records</code>、<code>/app/payment/recharge</code><br>
+    页面：<code>pages/mine/{recharge,wallet,recharge-plans,payments,recharge-success}.vue</code>，<code>pages/battery/scan-bind.vue</code>
+  </td></tr>
+</table>
+<div class="callout err">
+  <b>C 端支付未闭环</b>：<code>AppPaymentServiceImpl</code> 缺少微信 openid 获取与 <code>uni.requestPayment</code> 调用；当 openid 为空时<b>静默返回成功</b>，存在支付绕过风险。支付回调接口 <code>/device/renewal/order/notify</code> 未加入网关白名单。
+</div>
+
+<!-- ========== 5 ========== -->
+<h2 class="sec" id="s5">5. 运动轨迹</h2>
+
+<h3 id="s5-1">5.1 链路与数据表</h3>
+<div class="flow">
+  <div class="fbox"><b>设备上报</b><span>华为云 IoTDA</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox cloud"><b>Kafka + Flink</b><span>清洗、按设备与时间窗口聚合</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox dw"><b>GaussDB</b><span><code>dwd.dwd_lev_iot_prm_trajectory</code>（轨迹点）<br><code>dwd.dwd_lev_iot_prm_real</code>（最新位置）</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox dw"><b>lpb</b><span><code>MonitorScreenGaussMapper</code><br><code>TelemetryQueryService</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>前端</b><span>BMapGL 轨迹回放</span></div>
+</div>
+<p class="muted">读取策略：<code>dwd_lev_iot_prm_real</code> 用 <code>ROW_NUMBER()</code> 按设备取最新一条；轨迹按时间区间查询 <code>_trajectory</code> 表；小时统计走 <code>_hour</code> 表。业务侧对 GaussDB 全部只读，开关 <code>company.telemetry.enabled</code>。</p>
+
+<h3 id="s5-2">5.2 大屏与轨迹接口</h3>
+<table>
+  <tr><th style="width:360px">接口</th><th>说明</th></tr>
+  <tr><td><code>/monitor/screen/customers</code></td><td>客户列表</td></tr>
+  <tr><td><code>/monitor/screen/devices</code></td><td>设备列表（带 25s 内存缓存）</td></tr>
+  <tr><td><code>/monitor/screen/map-view</code></td><td>地图总览数据</td></tr>
+  <tr><td><code>/monitor/screen/map</code></td><td>地图点位</td></tr>
+  <tr><td><code>/monitor/screen/battery-location</code></td><td>电池位置</td></tr>
+  <tr><td><code>/monitor/screen/track</code></td><td>轨迹点查询</td></tr>
+  <tr><td><code>/monitor/screen/track</code>（export）</td><td>轨迹导出</td></tr>
+</table>
+<p class="muted"><code>MonitorScreenServiceImpl</code> 内部使用 25 秒内存缓存（<code>ENRICHED_DEVICES_CACHE_TTL = Duration.ofSeconds(25)</code>），另有 LRU 快照、空间索引、1° 网格聚合等优化。</p>
+
+<h3 id="s5-3">5.3 大屏与各页面刷新策略（关键）</h3>
+<table>
+  <tr><th style="width:210px">页面 / 组件</th><th style="width:140px">刷新方式</th><th>说明</th></tr>
+  <tr><td><code>MonitorScreen.vue</code></td><td><span class="tag t-err">无定时器</span></td><td>onMounted 加载一次，后续由交互（点击设备、切换客户）驱动；<b>不存在每 10 秒轮询</b></td></tr>
+  <tr><td><code>GlobalMonitor.vue</code></td><td>KPI 30s / 图表 600s</td><td>环境变量 <code>VITE_GLOBAL_MONITOR_KPI_REFRESH_SEC</code> / <code>VITE_GLOBAL_MONITOR_CHART_REFRESH_SEC</code></td></tr>
+  <tr><td><code>RealtimeBms.vue</code></td><td>遥测 5s / 统计 10min</td><td>实时 BMS 参数</td></tr>
+  <tr><td>运维监控页</td><td>30s</td><td><code>operationMonitoring</code></td></tr>
+  <tr><td>续费支付</td><td>2s 轮询</td><td>轮询订单 <code>/status</code></td></tr>
+  <tr><td>健康评估进度</td><td>1s</td><td>进度条轮询</td></tr>
+  <tr><td>DashboardView</td><td>无定时器</td><td>进入即加载</td></tr>
+  <tr><td>后端大屏服务</td><td>25s 内存缓存</td><td><code>MonitorScreenServiceImpl</code></td></tr>
+  <tr><td><code>GlobalMonitorServiceImpl</code></td><td>无缓存</td><td>MySQL + GaussDB 混合查询</td></tr>
+</table>
+<div class="callout">
+  <b>实时性结论</b>：数据链路是 10 秒级（华为云 IoTDA → Kafka → Flink → GaussDB），但<b>展示层刷新策略因页面而异</b>，且全系统<b>没有 WebSocket / SSE 推送</b>，全部为定时轮询或按需加载。详见第 8 章 Q1。
+</div>
+
+<h3 id="s5-4">5.4 坐标转换与前端组件</h3>
+<div class="grid2">
+  <div class="card">
+    <h5>坐标体系</h5>
+    <div class="kv"><span class="k">GaussDB 存储</span><span class="v">WGS84</span></div>
+    <div class="kv"><span class="k">百度地图</span><span class="v">BD09，前端用 <code>BMapGL.Convertor.translate</code> 每批 10 点转换</span></div>
+    <div class="kv"><span class="k">服务端</span><span class="v"><code>util/geo/CoordTransform</code>（围栏告警落库时 WGS84→BD09）</span></div>
+    <div class="kv"><span class="k">逆地理</span><span class="v"><code>utils/company/baiduReverseGeocode.ts</code>，8s 超时</span></div>
+  </div>
+  <div class="card">
+    <h5>前端组件</h5>
+    <div class="kv"><span class="k">大屏地图</span><span class="v"><code>components/company/monitoring/ScreenDeviceMap.vue</code></span></div>
+    <div class="kv"><span class="k">轨迹回放</span><span class="v"><code>ScreenTrackPlayback.vue</code>、<code>TrackRouteMap.vue</code>、<code>ConditionTrackPlayback.vue</code></span></div>
+    <div class="kv"><span class="k">工况回放</span><span class="v"><code>views/fault/WorkingConditionReplayView.vue</code></span></div>
+  </div>
+</div>
+<div class="callout warn">
+  <b>风险</b>：<code>pagehelper.helperDialect: mysql</code> 与 GaussDB 方言不一致，分页 SQL 在 Gauss 上可能出问题；<code>index.html</code> 残留高德地图脚本；<code>.env</code> 中提交了真实百度 AK，需轮换。
+</div>
+
+<!-- ========== 6 ========== -->
+<h2 class="sec" id="s6">6. 电子围栏</h2>
+
+<h3 id="s6-1">6.1 表与接口</h3>
+<div class="grid2">
+  <div class="card">
+    <h5>数据表</h5>
+    <div class="kv"><span class="k">operation_fence</span><span class="v">围栏定义（中心点、多边形 <code>polygonPointsWgs84</code>、类型、状态）</span></div>
+    <div class="kv"><span class="k">operation_fence_device</span><span class="v">围栏与设备关联</span></div>
+    <div class="kv"><span class="k">operation_fence_alarm</span><span class="v">围栏告警记录（含 BD09 坐标、告警编号、处理状态）</span></div>
+  </div>
+  <div class="card">
+    <h5>前端 / Mapper</h5>
+    <div class="kv"><span class="k">页面</span><span class="v"><code>views/operation/FenceView.vue</code>（BMapGL LocalSearch 选点）</span></div>
+    <div class="kv"><span class="k">Mapper</span><span class="v"><code>OperationFenceAlarmMapper</code>（注解式，无 XML）：selectAlarmList / confirmAlarm / insertAlarm / existsBizKey</span></div>
+  </div>
+</div>
+<table>
+  <tr><th style="width:280px">接口</th><th>说明</th></tr>
+  <tr><td><code>GET /operation/fence/list</code></td><td>围栏列表</td></tr>
+  <tr><td><code>GET /operation/fence/detail/{id}</code></td><td>围栏详情</td></tr>
+  <tr><td><code>POST /operation/fence/save</code></td><td>新增/编辑围栏（<code>saveFence</code>，保存中心点与 WGS84 多边形点）</td></tr>
+  <tr><td><code>POST /operation/fence/status</code></td><td>启停围栏</td></tr>
+  <tr><td><code>DELETE /operation/fence/{id}</code></td><td>删除围栏</td></tr>
+  <tr><td><code>GET /operation/fence/stats</code></td><td>统计</td></tr>
+  <tr><td><code>GET /operation/fence/record/list</code></td><td>告警记录列表</td></tr>
+  <tr><td><code>POST /operation/fence/record/handle</code></td><td>告警处理（确认）</td></tr>
+</table>
+<div class="callout warn">
+  <b>权限</b>：<code>OperationFenceController</code> 全部接口<b>没有 <code>@RequiresPermissions</code></b>，注释说明为运维页面免登录入口设计，需确认是否符合安全基线。
+</div>
+
+<h3 id="s6-2">6.2 判定链路：Flink 判定 → Kafka → 业务落告警</h3>
+<div class="callout ok">
+  <b>职责边界</b>：围栏几何判定（点是否在多边形内）<b>不在业务服务里做</b>，由华为云侧 Flink 实时计算完成；Flink 把命中结果写入 Kafka topic <code>lev_fence_event</code>，业务侧 <code>FenceMqConsumer</code> 只负责消费、幂等、落告警。
+</div>
+<div class="flow">
+  <div class="fbox"><b>设备上报</b><span>经纬度（WGS84）经 IoTDA 入 Kafka</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox cloud"><b>Flink 围栏判定</b><span>10s 级实时计算<br>点在多边形判定</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox cloud"><b>Kafka<br>lev_fence_event</b><span>key = device_sn（保序）</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox mid"><b>FenceMqConsumer</b><span><code>@KafkaListener</code><br>topic 默认 <code>lev_fence_event</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox mid"><b>handleFenceEvent</b><span>逐 fenceId 调<br><code>handleSingleFenceEvent</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox dw"><b>operation_fence_alarm</b><span>坐标转 BD09 落库<br>告警编号生成</span></div>
+</div>
+<h4>消息体 FenceEventMessage</h4>
+<table>
+  <tr><th style="width:170px">字段</th><th>说明</th></tr>
+  <tr><td><code>deviceId</code> / <code>device_sn</code></td><td>设备标识（消费端做兼容取值）</td></tr>
+  <tr><td><code>eventTime</code> / <code>event_time</code></td><td>事件时间（消费端做兼容取值）</td></tr>
+  <tr><td><code>lng</code> / <code>lat</code></td><td>事件点经纬度，<b>WGS84</b></td></tr>
+  <tr><td><code>fenceIds</code></td><td>命中的围栏 ID 列表，<b>逗号分隔</b>，逐个处理</td></tr>
+</table>
+
+<h3 id="s6-3">6.3 幂等与告警生成</h3>
+<table>
+  <tr><th style="width:170px">机制</th><th>说明</th></tr>
+  <tr><td>业务幂等键</td><td><code>existsBizKey(device_sn, fence_id, fence_type, trigger_time)</code> 判重</td></tr>
+  <tr><td>并发兜底</td><td>唯一索引冲突捕获 <code>DuplicateKeyException</code> 后忽略，保证不重复落告警</td></tr>
+  <tr><td>围栏事件类型</td><td><code>fenceType</code>：1 进入 / 2 超出（含判空保护）</td></tr>
+  <tr><td>告警编号</td><td>Redis 自增前缀 <code>bms:fence:alarm:no:</code></td></tr>
+  <tr><td>坐标落库</td><td>事件坐标 WGS84 → BD09 后写入告警（便于百度地图直接展示）</td></tr>
+  <tr><td>失败重试</td><td>消费异常向上抛出，交由 Kafka 重试；依赖幂等键保证重复消费安全</td></tr>
+  <tr><td>处理闭环</td><td><code>record/list</code> 查看、<code>record/handle</code> 确认（<code>confirmAlarm</code>）</td></tr>
+</table>
+
+<!-- ========== 7 ========== -->
+<h2 class="sec" id="s7">7. 设备全生命周期流转</h2>
+
+<h3 id="s7-1">7.1 状态枚举</h3>
+<table>
+  <tr><th style="width:210px">字段</th><th>取值</th></tr>
+  <tr><td><code>dev_device.full_lifecycle_status</code></td><td>1 入库 / 2 出库中 / 3 已分配 / 4 已售出 / 5 维修中 / 6 待回收 / 7 回收中 / 8 已回收 / 9 已报废</td></tr>
+  <tr><td><code>dev_device.activation_status</code></td><td>0 未激活 / 1 成功 / 2 失败 / 3 已激活</td></tr>
+  <tr><td><code>dev_device.warranty_status</code></td><td>1 有效 / 2 到期 / 3 失效 / 4 注销</td></tr>
+  <tr><td><code>dev_device.maintenance_status</code></td><td>维保状态（开/关维保控制）</td></tr>
+  <tr><td><code>dev_transfer_order.status</code></td><td>1 待确认 / 2 已入库 / 3 已退回</td></tr>
+  <tr><td><code>dev_renewal.card_status</code></td><td>3 使用中 / 4 停机 / 5 销户</td></tr>
+</table>
+
+<h3 id="s7-2">7.2 17 个生命周期节点（LifecycleNodeCode）</h3>
+<p>所有节点统一写入 <code>operation_warranty_lifecycle</code>（由 <code>DeviceLifecycleRecorder</code> 记录），是设备流转的“流水账”。</p>
+<table>
+  <tr><th style="width:230px">节点</th><th>写入场景</th><th style="width:150px">状态</th></tr>
+  <tr><td><code>DEVICE_IMPORT</code></td><td>后台新增 / Excel 导入 / PC 提报</td><td><span class="tag t-ok">有写入</span></td></tr>
+  <tr><td><code>DEVICE_ALLOCATE</code></td><td>管理端小程序出库</td><td><span class="tag t-ok">有写入</span></td></tr>
+  <tr><td><code>DEVICE_TRANSFER_IN</code></td><td>管理端小程序入库</td><td><span class="tag t-ok">有写入</span></td></tr>
+  <tr><td><code>DEVICE_ACTIVATE</code></td><td>C 端首次绑定激活</td><td><span class="tag t-ok">有写入</span></td></tr>
+  <tr><td><code>DEVICE_BIND</code></td><td>C 端扫码绑定</td><td><span class="tag t-ok">有写入</span></td></tr>
+  <tr><td><code>DEVICE_UNBIND</code></td><td>解绑</td><td><span class="tag t-warn">无写入方</span></td></tr>
+  <tr><td><code>DEVICE_RENEW</code></td><td>续费</td><td><span class="tag t-warn">无写入方</span></td></tr>
+  <tr><td><code>DEVICE_OTA</code></td><td>OTA 升级</td><td><span class="tag t-warn">无写入方</span></td></tr>
+  <tr><td>其余节点</td><td>据 <code>LifecycleNodeCode</code> 定义（含维修、报废、调拨等场景）</td><td><span class="tag t-info">以代码为准</span></td></tr>
+</table>
+<div class="callout warn">
+  <b>待补</b>：<code>DEVICE_UNBIND</code>、<code>DEVICE_RENEW</code>、<code>DEVICE_OTA</code> 三个节点在仓库内<b>找不到写入方</b>，生命周期流水存在缺口（续费成功、解绑、OTA 均未记流水）。
+</div>
+
+<h3 id="s7-3">7.3 流转全景图</h3>
+<div class="flow">
+  <div class="fbox"><b>入库</b><span>后台新增 / Excel / PC 提报<br>status=1<br><code>DEVICE_IMPORT</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>出库 / 调拨</b><span>小程序出库 status=2<br>调拨单 <code>dev_transfer_order</code><br><code>DEVICE_ALLOCATE</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>分配</b><span>分配单 <code>dev_assignment</code><br>status=3 已分配</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>绑定激活</b><span>C 端 <code>/battery/bind</code><br>status=4 已售出<br><code>DEVICE_ACTIVATE</code> / <code>DEVICE_BIND</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>使用中</b><span>续费、运维工单、维保</span></div>
+</div>
+<div class="flow">
+  <div class="fbox"><b>维修</b><span>status=5 维修中<br><code>operation_ticket</code> / <code>fault_work_order</code></span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>回收</b><span>6 待回收 → 7 回收中 → 8 已回收</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox"><b>报废</b><span><code>operation_scrap_apply</code> 审批<br>status=9 已报废<br><code>operation_scrap_ledger</code> 台账</span></div>
+</div>
+
+<h3 id="s7-4">7.4 调拨 / 工单 / 报废 / 维保</h3>
+<table>
+  <tr><th style="width:150px">单据 / 能力</th><th style="width:220px">表</th><th>说明</th></tr>
+  <tr>
+    <td>调拨单</td>
+    <td><code>dev_transfer_order</code></td>
+    <td>单号 <code>MZ + yyyyMMdd + 3 位</code>；<code>status</code> 1 待确认 / 2 已入库 / 3 已退回；<code>require_confirm</code> 是否需要确认</td>
+  </tr>
+  <tr>
+    <td>分配单</td>
+    <td><code>dev_assignment</code></td>
+    <td>设备分配给经销商 / 客户，对应 status=3 已分配</td>
+  </tr>
+  <tr><td>运维工单</td><td><code>operation_ticket</code>、<code>operation_ticket_node</code></td><td>工单节点流转：accept / record / approve / reject / execute / inbound</td></tr>
+  <tr><td>故障工单</td><td><code>fault_work_order</code></td><td>告警转工单，<code>AlarmMqConsumer</code> + <code>AlarmCountRedis</code> 联动</td></tr>
+  <tr><td>报废</td><td><code>operation_scrap_apply</code>、<code>operation_scrap_ledger</code></td><td>报废申请审批通过后置 <code>full_lifecycle_status=9</code>，写报废台账</td></tr>
+  <tr><td>维保</td><td><code>operation_warranty_device</code>、<code>operation_warranty_activate_log</code></td><td>维保设备关系与激活日志；到期任务 <code>WarrantyExpireTask</code>（<code>cron = 0 0 0 * * ?</code> 每天 0 点）</td></tr>
+  <tr><td>生命周期</td><td><code>operation_warranty_lifecycle</code></td><td>全部节点流水，统一由 <code>DeviceLifecycleRecorder</code> 写入</td></tr>
+</table>
+<table>
+  <tr><th style="width:250px">接口组</th><th>说明</th></tr>
+  <tr><td><code>/device/transfer</code>（inbound / return / logs）</td><td>调拨确认入库、退回、日志</td></tr>
+  <tr><td><code>/operation/ticket</code>（accept / record / approve / reject / execute / inbound）</td><td>运维工单全节点动作</td></tr>
+  <tr><td><code>/operation/scrap</code></td><td>报废申请与审批</td></tr>
+  <tr><td><code>/operation/warranty</code></td><td>维保查询</td></tr>
+</table>
+
+<!-- ========== 8 ========== -->
+<h2 class="sec" id="s8">8. 两个问题解答</h2>
+
+<div class="qbox" id="s8-1">
+  <h3>Q1：大数据实时是怎么实现的？为什么大屏不是 10 秒？</h3>
+  <p><b>一句话</b>：数据链路端到端确实是 <span class="hl">约 10 秒实时</span>（华为云 IoTDA → Kafka → Flink → GaussDB）；但“10 秒”指的是<b>数据加工链路的时效</b>，不是前端页面的刷新周期——大屏各页面按自身需要采用不同的刷新策略，且全系统没有推送通道。</p>
+
+  <h4>① 10 秒实时是怎么来的（华为云 + Flink + Kafka）</h4>
+  <div class="flow">
+    <div class="fbox"><b>1. 设备上报</b><span>4G/BMS 周期上报</span></div>
+    <div class="farrow">→</div>
+    <div class="fbox cloud"><b>2. 华为云 IoTDA</b><span>设备接入、规则引擎转发到 Kafka</span></div>
+    <div class="farrow">→</div>
+    <div class="fbox cloud"><b>3. Kafka</b><span>多 topic 分区缓冲</span></div>
+    <div class="farrow">→</div>
+    <div class="fbox cloud"><b>4. Flink</b><span>实时计算，10s 级处理 / 窗口</span></div>
+    <div class="farrow">→</div>
+    <div class="fbox dw"><b>5. GaussDB</b><span>dwd / dws / ads 宽表落库</span></div>
+    <div class="farrow">→</div>
+    <div class="fbox dw"><b>6. 只读查询</b><span>大屏 / 轨迹 / 统计</span></div>
+  </div>
+  <ul>
+    <li><b>流式处理而非批处理</b>：Flink 消费 Kafka 常驻运行，数据到达即计算，没有 T+1 或小时级批任务的等待。</li>
+    <li><b>10 秒窗口</b>：按 10 秒级进行清洗、聚合与入宽表，因此最新一条实时参数（<code>dwd_lev_iot_prm_real</code>）从设备上报到可被查询，理论延迟约 10 秒。</li>
+    <li><b>分层建模</b>：Flink 产出 <code>dwd</code>（明细）/ <code>dws</code>（汇总）/ <code>ads</code>（应用层）三层，业务侧只读，查询性能可控。</li>
+    <li><b>业务回流</b>：围栏判定、告警等级等结果由 Flink 直接写回 Kafka（如 <code>lev_fence_event</code>、<code>lev_event_level_detail</code>），业务服务消费后落业务库。</li>
+  </ul>
+
+  <h4>② 为什么大屏看起来“不是 10 秒”</h4>
+  <div class="ansline"></div>
+  <table>
+    <tr><th style="width:200px">环节</th><th style="width:130px">周期</th><th>说明</th></tr>
+    <tr><td>数据加工链路<br>（华为云 Flink）</td><td><span class="tag t-ok">10s 级</span></td><td>设备上报 → Kafka → Flink → GaussDB 约 10 秒</td></tr>
+    <tr><td>后端 <code>MonitorScreenServiceImpl</code></td><td><span class="tag t-warn">25s 内存缓存</span></td><td><code>ENRICHED_DEVICES_CACHE_TTL = Duration.ofSeconds(25)</code>，同一大屏数据 25 秒内复用，避免高频查 GaussDB</td></tr>
+    <tr><td>前端 <code>MonitorScreen.vue</code></td><td><span class="tag t-err">无定时器</span></td><td>onMounted 加载一次，之后由交互驱动；<b>不会每 10 秒自动刷新</b></td></tr>
+    <tr><td>前端 <code>GlobalMonitor.vue</code></td><td>KPI 30s / 图表 600s</td><td>环境变量可配（<code>VITE_GLOBAL_MONITOR_KPI_REFRESH_SEC</code> / <code>CHART_REFRESH_SEC</code>）</td></tr>
+    <tr><td>前端 <code>RealtimeBms.vue</code></td><td>遥测 5s / 统计 10min</td><td>实时参数页刷新最快</td></tr>
+    <tr><td>推送通道</td><td><span class="tag t-err">无</span></td><td>全系统无 WebSocket / SSE，均为轮询或按需请求</td></tr>
+  </table>
+  <p><b>所以</b>：大屏看到的“延迟”= 数据链路 10 秒 + 后端缓存最多 25 秒 + 前端刷新周期（30s / 600s / 或完全不自动刷）。想要稳定的 10 秒级展示，需要把前端刷新周期调到 ≤10s 并让后端缓存 TTL 与之一致，或引入 WebSocket / SSE 推送。</p>
+  <p class="muted">补充：续费支付轮询 2s、健康评估进度 1s、运维监控 30s、DashboardView 无定时器——说明产品是“按页面定刷新”，并非全局统一 10 秒。</p>
+</div>
+
+<div class="qbox" id="s8-2">
+  <h3>Q2：业务库和时序库是通过 Flink CDC 来的吗？</h3>
+  <p><b>一句话</b>：<span class="hl">是的</span>。华为云侧通过 <b>Flink CDC</b> 监听业务库 MySQL 的 binlog，把业务数据实时同步进 GaussDB 数仓；设备遥测/轨迹类时序数据则由 Kafka + Flink 实时写入 GaussDB。</p>
+  <div class="grid2">
+    <div class="card">
+      <h5>业务库 → 数仓（Flink CDC）</h5>
+      <div class="kv"><span class="k">源</span><span class="v">MySQL <code>lev_test</code>（<code>dev_device</code>、<code>operation_*</code>、<code>dev_renewal_*</code> 等）</span></div>
+      <div class="kv"><span class="k">机制</span><span class="v">Flink CDC 读取 MySQL binlog（无侵入、低延迟）</span></div>
+      <div class="kv"><span class="k">目标</span><span class="v">GaussDB <code>lev_db</code>，供大屏与统计做宽表关联</span></div>
+      <div class="kv"><span class="k">作用</span><span class="v">业务表与 IoT 时序数据在数仓内可 join，避免跨库查询</span></div>
+    </div>
+    <div class="card">
+      <h5>时序数据 → 数仓（Kafka + Flink）</h5>
+      <div class="kv"><span class="k">源</span><span class="v">华为云 IoTDA → Kafka</span></div>
+      <div class="kv"><span class="k">机制</span><span class="v">Flink 实时计算，10 秒级窗口</span></div>
+      <div class="kv"><span class="k">目标</span><span class="v"><code>dwd.dwd_lev_iot_prm_real</code> / <code>_hour</code> / <code>_trajectory</code>、<code>dws.*</code>、<code>ads.*</code></span></div>
+    </div>
+  </div>
+  <h4>仓库内能看到什么 / 看不到什么</h4>
+  <table>
+    <tr><th style="width:200px">能力</th><th style="width:130px">仓库内</th><th>说明</th></tr>
+    <tr><td>Flink 作业 / Flink CDC 任务</td><td><span class="tag t-err">无</span></td><td>在华为云侧，仓库内无作业代码、无脚本、无 docker-compose，仅两处注释提到“大数据 Flink”</td></tr>
+    <tr><td>Kafka 消费</td><td><span class="tag t-ok">有</span></td><td>3 个消费者：<code>Bms4gUplinkMqConsumer</code> / <code>AlarmMqConsumer</code> / <code>FenceMqConsumer</code></td></tr>
+    <tr><td>Kafka 生产</td><td><span class="tag t-warn">无调用</span></td><td><code>KafkaProducerService</code> 存在但无业务调用点</td></tr>
+    <tr><td>GaussDB 只读查询</td><td><span class="tag t-ok">有</span></td><td><code>@Gauss</code> 动态数据源，<code>MonitorScreenGaussMapper</code>、<code>GlobalMonitorGaussMapper</code>、<code>TelemetryQueryService</code></td></tr>
+    <tr><td>GaussDB 写入</td><td><span class="tag t-err">无</span></td><td>业务服务不写 GaussDB</td></tr>
+  </table>
+  <div class="callout">
+    <b>理解要点</b>：业务库（MySQL）是“写”的权威源，时序/数仓库（GaussDB）是“读”的分析库；两者通过华为云侧 Flink CDC + 实时计算保持 10 秒级准实时一致，业务服务只负责写 MySQL 和只读 GaussDB。
+  </div>
+</div>
+
+<!-- ========== 9 ========== -->
+<h2 class="sec" id="s9">9. 风险与待办汇总</h2>
+<table>
+  <tr><th style="width:60px">等级</th><th style="width:220px">问题</th><th>说明与建议</th></tr>
+  <tr><td><span class="tag t-err">高</span></td><td>微信支付回调未进白名单</td><td><code>/device/renewal/order/notify</code> 不在网关白名单，外部回调会被鉴权拦截；需在 Nacos whites 中加入该路径并做验签。</td></tr>
+  <tr><td><span class="tag t-err">高</span></td><td>C 端支付未闭环</td><td>缺少 openid 获取与 <code>uni.requestPayment</code>；openid 为空时静默成功，存在支付绕过风险；需补齐链路并改为失败返回。</td></tr>
+  <tr><td><span class="tag t-err">高</span></td><td>围栏接口无权限注解</td><td><code>/operation/fence/**</code> 全部接口无 <code>@RequiresPermissions</code>，且为免登录入口设计；需确认网关匿名策略并补权限。</td></tr>
+  <tr><td><span class="tag t-warn">中</span></td><td>出库 / 入库无前置状态校验</td><td>管理端小程序直接把 <code>full_lifecycle_status</code> 改为 1/2，缺状态机约束，易产生脏数据。</td></tr>
+  <tr><td><span class="tag t-warn">中</span></td><td>生命周期节点缺失</td><td><code>DEVICE_UNBIND</code> / <code>DEVICE_RENEW</code> / <code>DEVICE_OTA</code> 无写入方，续费成功未记流水。</td></tr>
+  <tr><td><span class="tag t-warn">中</span></td><td><code>dev_renewal</code> upsert 缺陷</td><td>历史遗留，需核查唯一键与更新条件，避免续费后卡状态不更新。</td></tr>
+  <tr><td><span class="tag t-warn">中</span></td><td>导入大小限制不一致</td><td>前端 5MB vs 后端 20MB，需统一，避免用户上传后被拒。</td></tr>
+  <tr><td><span class="tag t-warn">中</span></td><td>PageHelper 方言与 Gauss 不一致</td><td><code>pagehelper.helperDialect: mysql</code>，GaussDB 分页需验证或改用显式分页。</td></tr>
+  <tr><td><span class="tag t-warn">中</span></td><td>百度 AK 泄露</td><td><code>.env</code> 提交了真实 <code>VITE_BAIDU_MAP_AK</code>，建议轮换并改为环境注入；<code>index.html</code> 残留高德脚本需清理。</td></tr>
+  <tr><td><span class="tag t-info">低</span></td><td>字典与枚举不一致</td><td><code>full_lifecycle_status</code> 数据库字典注释与代码枚举不符，需同步文档。</td></tr>
+  <tr><td><span class="tag t-info">低</span></td><td>管理端小程序无续费</td><td>与需求确认是否需要补齐；目前续费仅 PC 与 C 端。</td></tr>
+  <tr><td><span class="tag t-info">低</span></td><td>大屏刷新与 10s 口径差异</td><td>如需 10s 级展示，调整前端刷新周期与后端 25s 缓存，或引入 WebSocket / SSE。</td></tr>
+</table>
+
+<!-- ========== 10 ========== -->
+<h2 class="sec" id="s10">10. 附：文件索引</h2>
+<table>
+  <tr><th style="width:180px">主题</th><th>关键路径（相对仓库根）</th></tr>
+  <tr><td>网关鉴权</td><td><code>company-bms-lpb/gateway/src/main/java/com/company/gateway/filter/AuthFilter.java</code></td></tr>
+  <tr><td>登录 / 短信</td><td><code>company-bms-lpb/auth/src/main/java/com/company/auth/controller/{TokenController,AppTokenController,AppSmsController}.java</code></td></tr>
+  <tr><td>Token 会话</td><td><code>company-bms-lpb/common/common-security/.../service/TokenService.java</code></td></tr>
+  <tr><td>设备入库</td><td><code>company-bms-lpb/modules/modules-lpb/src/main/java/com/company/lpb/device/controller/{DeviceListController}.java</code>、<code>.../device/service/impl/DeviceListServiceImpl.java</code></td></tr>
+  <tr><td>续费</td><td><code>.../device/controller/{DeviceRenewalController,RenewalOrderController,RenewalPayNotifyController}.java</code>、<code>.../device/service/impl/{RenewalOrderServiceImpl,RenewalFulfillService,RenewalRefundService}.java</code></td></tr>
+  <tr><td>运营商网关</td><td><code>.../device/renewal/{CmccSimRechargeGateway,CuccSimRechargeGateway,LocalSimRechargeGateway,SimRechargeGatewayRouter}.java</code></td></tr>
+  <tr><td>定时任务</td><td><code>.../lpb/job/RenewalOrderJob.java</code>、<code>.../operation/job/WarrantyExpireTask.java</code></td></tr>
+  <tr><td>大屏 / 轨迹</td><td><code>.../monitor/controller/MonitorScreenController.java</code>、<code>.../monitor/service/impl/{MonitorScreenServiceImpl,TelemetryQueryService}.java</code>、<code>.../monitor/mapper/MonitorScreenGaussMapper.java</code></td></tr>
+  <tr><td>围栏</td><td><code>.../operation/controller/OperationFenceController.java</code>、<code>.../operation/service/impl/OperationFenceServiceImpl.java</code>、<code>.../operation/mq/FenceMqConsumer.java</code></td></tr>
+  <tr><td>生命周期</td><td><code>.../operation/lifecycle/{LifecycleNodeCode,DeviceLifecycleRecorder}.java</code></td></tr>
+  <tr><td>小程序</td><td><code>.../miniapp/controller/*</code>、<code>.../app/controller/{AppBatteryController,AppPaymentController}.java</code></td></tr>
+  <tr><td>前端管理端</td><td><code>company-bms-lpb-frontend/src/{api,views,components}/...</code>、<code>src/views/monitoring/{MonitorScreen,GlobalMonitor,RealtimeBms}.vue</code></td></tr>
+  <tr><td>小程序端</td><td><code>company-bms-lpb-miniapp/src/pages/**</code>、<code>company-bms-lpb-miniapp-c/src/pages/**</code></td></tr>
+  <tr><td>数据库字典</td><td><code>company-bms-lpb/sql_parts/数据库字典.md</code>、<code>新数据库字典.md</code></td></tr>
+</table>
+
+<p class="muted" style="margin-top:36px">本文档为只读代码调研产出，未修改任何业务代码。大数据 Flink / Flink CDC 部分按已确认口径描述，作业细节在华为云侧。</p>
+
+</main>
+</div>
+</body>
+</html>
+
+
