@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>docs 目录说明 · company 文档归档总览</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#fff; --line:#e3e8ef; --text:#1f2329; --sub:#5b6472; --muted:#8a93a2;
+    --brand:#2f6fed; --brand-soft:#eaf1ff; --dir:#c2701a; --ok:#0f9d58; --warn:#b45309; --warn-bg:#fff7e6;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:12.5px;background:#f0f3f8;padding:1px 6px;border-radius:4px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px 64px}
+
+  header.top{background:linear-gradient(135deg,#1d3b7a 0%,#2f6fed 60%,#4c8dfb 100%);color:#fff;padding:30px 0 26px}
+  header.top .wrap{padding-bottom:0}
+  .crumb{font-size:12px;opacity:.8;letter-spacing:.4px}
+  h1{margin:6px 0 6px;font-size:26px;letter-spacing:.5px}
+  .sub{opacity:.9;margin:0 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:12.5px;color:#fff}
+  nav.jump{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  nav.jump a{background:rgba(255,255,255,.92);color:#1d3b7a;border-radius:6px;padding:4px 11px;font-size:12.5px;font-weight:600}
+  nav.jump a:hover{text-decoration:none;background:#fff}
+
+  section{margin-top:26px}
+  h2{font-size:18px;margin:0 0 12px;padding-left:10px;border-left:4px solid var(--brand);line-height:1.3}
+  h2 small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .grid4 .card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:6px}
+  .grid4 .card p{margin:0 0 8px;color:var(--sub);font-size:13px}
+  .badge{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .badge.gray{background:#f0f2f5;color:#5b6472}
+
+  /* 目录树 */
+  .tree-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .tree-tools button{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:6px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+  .tree-tools button:hover{border-color:var(--brand);color:var(--brand)}
+  .tree-tools input{border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12.5px;width:220px;outline:none}
+  .tree-tools input:focus{border-color:var(--brand)}
+  .tree-wrap{background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.85}
+  ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}
+  ul.tree ul{padding-left:22px;border-left:1px dashed #cfd6e2;margin-left:7px}
+  ul.tree li{position:relative;white-space:nowrap}
+  ul.tree li::before{content:"";position:absolute;left:-22px;top:13px;width:14px;border-top:1px dashed #cfd6e2}
+  ul.tree>li::before{display:none}
+  .node{display:inline-flex;align-items:baseline;gap:6px;border-radius:4px;padding:0 4px}
+  .node:hover{background:#eef3ff}
+  .dir>.node{cursor:pointer;user-select:none;font-weight:600;color:#243049}
+  .dir>.node .name{color:#b45309}
+  .dir>.node a{color:#b45309;text-decoration:none}
+  .dir>.node a:hover{text-decoration:underline}
+  .dir.collapsed>ul{display:none}
+  .caret{display:inline-block;width:10px;font-size:10px;color:var(--muted);transform:rotate(90deg);transition:transform .15s}
+  .dir.collapsed>.node .caret{transform:rotate(0deg)}
+  .file>.node a{font-weight:500}
+  .comment{color:var(--muted);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:12px}
+  .comment::before{content:"# ";color:#b6bfcc}
+  .comment:empty::before{content:""}
+  .hit{background:#fff3c4;border-radius:3px}
+  li.hidden{display:none}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+  th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f7f9fc;color:#3b4554;font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td code{white-space:nowrap}
+  .table-wrap{overflow:auto;border-radius:8px}
+
+  .note{border-left:4px solid var(--warn);background:var(--warn-bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:13px;color:#5c4415}
+  .note b{color:#7a4a06}
+  .note ul{margin:6px 0 0;padding-left:20px}
+  .note li{margin:3px 0}
+  .rule-list{margin:0;padding-left:20px}
+  .rule-list li{margin:5px 0;color:var(--sub)}
+  footer{margin-top:34px;color:var(--muted);font-size:12px;text-align:center}
+  @media(max-width:900px){.grid4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.grid4{grid-template-columns:1fr}.wrap{padding:0 14px 40px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="crumb">company / docs</div>
+    <h1>docs 目录说明</h1>
+    <p class="sub">全仓库文档统一归档：项目指南 · 自研 Skill 库 · 第三方 Skill / MCP 资产 · 交付文档与报告</p>
+    <div class="chips">
+      <span class="chip">4 个顶层目录</span>
+      <span class="chip">143 个文件</span>
+      <span class="chip">9 个自研 Skill</span>
+      <span class="chip">18 个第三方 Skill</span>
+      <span class="chip">5 份报告</span>
+      <span class="chip">3 个离线工具</span>
+    </div>
+    <nav class="jump">
+      <a href="#overview">总览</a>
+      <a href="#structure">目录结构树</a>
+      <a href="#guides">guides</a>
+      <a href="#skilldocs">skilldocs</a>
+      <a href="#testdocs">testdocs</a>
+      <a href="#skilltools">skilltools</a>
+      <a href="#rules">维护约定</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 总览 -->
+  <section id="overview">
+    <h2>总览 <small>顶层四类，职责互不重叠</small></h2>
+    <div class="grid4">
+      <div class="card">
+        <h3>guides <span class="badge">4 篇</span></h3>
+        <p>项目自身的架构与运维文档：后端分层、微前端、若依基础模块、环境与部署。Markdown 原件，供开发查阅。</p>
+        <code>docs/guides/</code>
+      </div>
+      <div class="card">
+        <h3>skilldocs <span class="badge">9 个 Skill</span></h3>
+        <p>自研可复用 Skill 库（跨项目通用蓝图），按 6 类归档：架构 / 前端 / 集成 / 测试 / 部署 / 项目实例。</p>
+        <code>docs/skilldocs/</code>
+      </div>
+      <div class="card">
+        <h3>skilltools <span class="badge gray">工具资产</span></h3>
+        <p>MCP 配置与 server 元数据快照 + 第三方 Skill 合集（18 个，保持上游目录结构，含许可文件）。</p>
+        <code>docs/skilltools/</code>
+      </div>
+      <div class="card">
+        <h3>testdocs <span class="badge gray">交付物</span></h3>
+        <p>项目交付文档与产物：架构/模块说明（HTML、Word、PDF）、演练与回归报告、离线小工具。</p>
+        <code>docs/testdocs/</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- 目录结构树 -->
+  <section id="structure">
+    <h2>目录结构树 <small>点击目录折叠 / 展开，点击文件名直接打开</small></h2>
+    <div class="card">
+      <div class="tree-tools">
+        <button type="button" id="expandAll">展开全部</button>
+        <button type="button" id="collapseAll">折叠到二级</button>
+        <input type="text" id="filter" placeholder="筛选目录或文件（如 report、auth）">
+        <span class="comment" id="filterInfo"></span>
+      </div>
+      <div class="tree-wrap" id="treeWrap">
+        <ul class="tree" id="tree">
+          <li class="dir">
+            <div class="node"><span class="caret">▶</span><span class="name">docs/</span><span class="comment">文档根目录</span></div>
+            <ul>
+              <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="index.html">index.html</a><span class="comment">本文件：docs 目录总览与说明</span></div></li>
+
+              <!-- guides -->
+              <li class="dir">
+                <div class="node"><span class="caret">▶</span><span class="name">guides/</span><span class="comment">项目架构与开发文档</span></div>
+                <ul>
+                  <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="guides/backend.md">backend.md</a><span class="comment">后端架构：模块职责、Starter、Nacos L0–L3、架构守卫</span></div></li>
+                  <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="guides/frontend.md">frontend.md</a><span class="comment">前端微前端架构：shell / 远端、SDK、事件总线、登录流程</span></div></li>
+                  <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="guides/system-module.md">system-module.md</a><span class="comment">若依基础模块：数据模型、接口、默认数据与集成方式</span></div></li>
+                  <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="guides/operations.md">operations.md</a><span class="comment">环境与部署：本地中间件、配置发布、镜像构建、Helm</span></div></li>
+                </ul>
+              </li>
+
+              <!-- skilldocs -->
+              <li class="dir">
+                <div class="node"><span class="caret">▶</span><span class="name">skilldocs/</span><span class="comment">自研通用 Skill 库（可跨项目复用）</span></div>
+                <ul>
+                  <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/README.md">README.md</a><span class="comment">Skill 分类索引 + 新增 Skill 约定</span></div></li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">architecture/</span><span class="comment">架构蓝图</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/architecture/ruoyi-stack-architecture/SKILL.md">ruoyi-stack-architecture/</a><span class="comment">全栈微服务架构模板（总览）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/architecture/auth-permission-architecture/SKILL.md">auth-permission-architecture/</a><span class="comment">登录、令牌、网关鉴权、RBAC</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/architecture/miniapp-architecture/SKILL.md">miniapp-architecture/</a><span class="comment">小程序工程蓝图</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">frontend/</span><span class="comment">前端页面模板</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/frontend/vue3-list-page-template/SKILL.md">vue3-list-page-template/</a><span class="comment">管理端列表页规范</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">integration/</span><span class="comment">外部能力集成</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/integration/sms-pay-map-integration/SKILL.md">sms-pay-map-integration/</a><span class="comment">短信 / 支付 / 地图</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">testing/</span><span class="comment">测试与质量</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/testing/generic-regression-testing/SKILL.md">generic-regression-testing/</a><span class="comment">回归测试流程 + HTML 报告模板</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">deployment/</span><span class="comment">部署运维</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/deployment/generic-test-server-deploy/SKILL.md">generic-test-server-deploy/</a><span class="comment">服务器部署运维规范</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/deployment/test-env-deploy/SKILL.md">test-env-deploy/</a><span class="comment">一键发版操作流水线</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">project-cases/</span><span class="comment">项目实例化 Skill</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilldocs/project-cases/miniapp-replica/SKILL.md">miniapp-replica/</a><span class="comment">company 小程序复刻与回归</span></div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- skilltools -->
+              <li class="dir">
+                <div class="node"><span class="caret">▶</span><span class="name">skilltools/</span><span class="comment">工具与第三方 Skill 资产</span></div>
+                <ul>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">mcp/</span><span class="comment">MCP 配置与工具元数据快照</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="skilltools/mcp/mcp.json">mcp.json</a><span class="comment">本地 MCP server 配置（chrome-devtools）</span></div></li>
+                      <li class="dir"><div class="node"><span class="caret">▶</span><span class="name">mcps/</span><span class="comment">5 个 MCP server 的元数据与工具清单（自动生成）</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir"><div class="node"><span class="caret">▶</span><span class="name">skills/</span><span class="comment">第三方 Skill 合集（18 个 + _licenses 许可文件，保持上游结构）</span></div></li>
+                </ul>
+              </li>
+
+              <!-- testdocs -->
+              <li class="dir">
+                <div class="node"><span class="caret">▶</span><span class="name">testdocs/</span><span class="comment">项目交付文档、报告与离线工具</span></div>
+                <ul>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">architecture/</span><span class="comment">架构 / 模块 / 工具类交付文档</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/bms-architecture.html">bms-architecture.html</a><span class="comment">电池管理平台：模块梳理与大数据架构</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/system-settings-data-tables.html">system-settings-data-tables.html</a><span class="comment">系统设置：模块与数据表关联说明</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/util-toolkit.html">util-toolkit.html</a><span class="comment">Company 通用工具类合集（Java 工具类代码文档）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/javaweb-lowcode-platform.html">javaweb-lowcode-platform.html</a><span class="comment">JavaWeb 低代码生成平台（完整版）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/系统架构图与流程图.docx">系统架构图与流程图.docx</a><span class="comment">系统架构图与流程图（Word，含端口清单与状态枚举）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/项目结构说明文档.docx">项目结构说明文档.docx</a><span class="comment">仓库 / 前后端 / 小程序 / 数据模型 / 构建启动说明</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/微信小程序注册申请材料清单.docx">微信小程序注册申请材料清单.docx</a><span class="comment">小程序注册申请材料清单（Word）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/architecture/微信小程序注册申请材料清单.pdf">微信小程序注册申请材料清单.pdf</a><span class="comment">小程序注册申请材料清单（PDF）</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">reports/</span><span class="comment">演练 / 回归报告归档</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/reports/miniapp-regression-test-report.html">miniapp-regression-test-report.html</a><span class="comment">小程序回归测试报告（管理端 / 经销商端 / C 端）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/reports/2026-12-31-skill-drill-report.html">2026-12-31-skill-drill-report.html</a><span class="comment">company Skill 演练报告（HTML）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/reports/2026-12-31-skill-drill-report.md">2026-12-31-skill-drill-report.md</a><span class="comment">company Skill 演练报告（Markdown）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/reports/2026-12-31-skill-mcp-agent-archive.html">2026-12-31-skill-mcp-agent-archive.html</a><span class="comment">Skill + MCP + Agent 使用手册与演练归档</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/reports/2026-12-31-regression-test-report-sample.html">2026-12-31-regression-test-report-sample.html</a><span class="comment">回归测试报告示例（按 HTML 模板生成）</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="dir">
+                    <div class="node"><span class="caret">▶</span><span class="name">tools/</span><span class="comment">离线单文件小工具</span></div>
+                    <ul>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/tools/db-dictionary-er.html">db-dictionary-er.html</a><span class="comment">数据库字典关系图（ER，脱敏版，274 表 / 8482 字段）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/tools/json-converter-offline.html">json-converter-offline.html</a><span class="comment">JSON 本地转换工具（离线版）</span></div></li>
+                      <li class="file"><div class="node"><span class="caret" style="visibility:hidden">▶</span><a href="testdocs/tools/lowcode-generator-swagger2.html">lowcode-generator-swagger2.html</a><span class="comment">Swagger2 低代码生成器（精简版）</span></div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- guides -->
+  <section id="guides">
+    <h2>guides <small>项目架构与开发文档（原 docs 根目录 4 篇 Markdown）</small></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>文档</th><th>内容</th><th>位置</th></tr></thead>
+        <tbody>
+          <tr><td><a href="guides/backend.md">backend.md</a></td><td>后端分层、模块职责、Nacos L0–L3、新增服务、架构守卫</td><td><code>docs/guides/backend.md</code></td></tr>
+          <tr><td><a href="guides/frontend.md">frontend.md</a></td><td>微前端模型、注册中心、SDK 与事件总线、新增应用、登录流程</td><td><code>docs/guides/frontend.md</code></td></tr>
+          <tr><td><a href="guides/system-module.md">system-module.md</a></td><td>若依基础模块：数据模型、接口清单、默认数据与集成方式</td><td><code>docs/guides/system-module.md</code></td></tr>
+          <tr><td><a href="guides/operations.md">operations.md</a></td><td>本地环境、配置发布、镜像构建、Helm 部署与发布流程</td><td><code>docs/guides/operations.md</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- skilldocs -->
+  <section id="skilldocs">
+    <h2>skilldocs <small>自研通用 Skill 库 · 9 个 Skill / 6 个分类 · 索引见 <a href="skilldocs/README.md">README.md</a></small></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>分类</th><th>Skill</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3"><a href="skilldocs/architecture/ruoyi-stack-architecture/SKILL.md">architecture/</a><br><span class="comment">架构蓝图</span></td><td>ruoyi-stack-architecture</td><td>RuoYi-Cloud + Vue3 管理端 + uni-app 小程序全栈架构模板（模块划分、配置约定、新系统搭建清单）</td></tr>
+          <tr><td>auth-permission-architecture</td><td>登录、令牌会话、网关鉴权、RBAC 菜单/按钮权限、数据范围、多端令牌隔离</td></tr>
+          <tr><td>miniapp-architecture</td><td>uni-app + Vue3 + TS 微信小程序通用工程蓝图（工程骨架、请求层、登录会话、API 层、构建联调）</td></tr>
+          <tr><td><a href="skilldocs/frontend/vue3-list-page-template/SKILL.md">frontend/</a><br><span class="comment">前端模板</span></td><td>vue3-list-page-template</td><td>Vue3 + Element Plus 管理端列表页规范：左侧树 + 筛选区 + 紧凑表格 + 分页、弹窗、隐藏路由页</td></tr>
+          <tr><td><a href="skilldocs/integration/sms-pay-map-integration/SKILL.md">integration/</a><br><span class="comment">外部集成</span></td><td>sms-pay-map-integration</td><td>阿里云短信验证码、微信支付 V3 续费履约（含运营商充值网关）、百度地图 GL + 轨迹库</td></tr>
+          <tr><td><a href="skilldocs/testing/generic-regression-testing/SKILL.md">testing/</a><br><span class="comment">测试质量</span></td><td>generic-regression-testing</td><td>通用回归测试：影响面分析 → 基线断言 → 分层执行 → 证据归档 → HTML 报告（含报告模板）</td></tr>
+          <tr><td rowspan="2"><a href="skilldocs/deployment/generic-test-server-deploy/SKILL.md">deployment/</a><br><span class="comment">部署运维</span></td><td>generic-test-server-deploy</td><td>单台 Linux 测试机（SSH + jar + Docker 中间件 + Nginx）部署、重启、回滚与排障规范</td></tr>
+          <tr><td>test-env-deploy</td><td>Windows 本机构建 + Linux 测试服务器一键发版流水线（全量 / 单模块 / 前端、分块上传、md5 校验、健康检查）</td></tr>
+          <tr><td><a href="skilldocs/project-cases/miniapp-replica/SKILL.md">project-cases/</a><br><span class="comment">项目实例</span></td><td>miniapp-replica</td><td>company 小程序按 RP 原型 1:1 复刻与页面级自动化回归（含当前实例断言基线）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- testdocs -->
+  <section id="testdocs">
+    <h2>testdocs <small>项目交付文档、报告与离线工具</small></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>子目录</th><th>文件</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="8"><code>architecture/</code><br><span class="comment">架构 / 模块 / 工具类交付文档</span></td><td><a href="testdocs/architecture/bms-architecture.html">bms-architecture.html</a></td><td>电池管理平台 · 模块梳理与大数据架构</td></tr>
+          <tr><td><a href="testdocs/architecture/system-settings-data-tables.html">system-settings-data-tables.html</a></td><td>系统设置 · 模块与数据表关联说明</td></tr>
+          <tr><td><a href="testdocs/architecture/util-toolkit.html">util-toolkit.html</a></td><td>Company 通用工具类合集（单文件代码文档）</td></tr>
+          <tr><td><a href="testdocs/architecture/javaweb-lowcode-platform.html">javaweb-lowcode-platform.html</a></td><td>JavaWeb 低代码生成平台（完整版，约 1.5 MB）</td></tr>
+          <tr><td><a href="testdocs/architecture/系统架构图与流程图.docx">系统架构图与流程图.docx</a></td><td>系统架构图与流程图（V1.0，含 5 幅图、端口清单与状态枚举）</td></tr>
+          <tr><td><a href="testdocs/architecture/项目结构说明文档.docx">项目结构说明文档.docx</a></td><td>仓库目录、后端 / PC / 小程序、数据模型、构建启动、中间件依赖</td></tr>
+          <tr><td><a href="testdocs/architecture/微信小程序注册申请材料清单.docx">微信小程序注册申请材料清单.docx</a></td><td>小程序注册申请材料清单（Word）</td></tr>
+          <tr><td><a href="testdocs/architecture/微信小程序注册申请材料清单.pdf">微信小程序注册申请材料清单.pdf</a></td><td>小程序注册申请材料清单（PDF）</td></tr>
+
+          <tr><td rowspan="5"><code>reports/</code><br><span class="comment">演练 / 回归报告归档</span></td><td><a href="testdocs/reports/miniapp-regression-test-report.html">miniapp-regression-test-report.html</a></td><td>小程序回归测试报告（管理员端 / 经销商端 / C 端，含流程步骤、续费专项、SQL 与截图索引）</td></tr>
+          <tr><td><a href="testdocs/reports/2026-12-31-skill-drill-report.html">2026-12-31-skill-drill-report.html</a></td><td>company 项目 Skill 演练报告（HTML 版）</td></tr>
+          <tr><td><a href="testdocs/reports/2026-12-31-skill-drill-report.md">2026-12-31-skill-drill-report.md</a></td><td>company 项目 Skill 演练报告（Markdown 版）</td></tr>
+          <tr><td><a href="testdocs/reports/2026-12-31-skill-mcp-agent-archive.html">2026-12-31-skill-mcp-agent-archive.html</a></td><td>Skill + MCP + Agent 使用手册与演练归档</td></tr>
+          <tr><td><a href="testdocs/reports/2026-12-31-regression-test-report-sample.html">2026-12-31-regression-test-report-sample.html</a></td><td>回归测试报告示例（按 <a href="skilldocs/testing/generic-regression-testing/assets/report-template.html">report-template.html</a> 生成）</td></tr>
+
+          <tr><td rowspan="3"><code>tools/</code><br><span class="comment">离线单文件小工具</span></td><td><a href="testdocs/tools/db-dictionary-er.html">db-dictionary-er.html</a></td><td>数据库字典关系图（ER，6 组 / 10 库 / 274 表 / 8482 字段，脱敏版）</td></tr>
+          <tr><td><a href="testdocs/tools/json-converter-offline.html">json-converter-offline.html</a></td><td>JSON 本地转换工具（离线版）</td></tr>
+          <tr><td><a href="testdocs/tools/lowcode-generator-swagger2.html">lowcode-generator-swagger2.html</a></td><td>Swagger2 低代码生成器（精简版，44 KB）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="height:12px"></div>
+    <div class="note">
+      <b>去重记录（2026-12-31 已完成）</b>
+      <ul>
+        <li>保留脱敏版 <code>tools/db-dictionary-er.html</code>（去掉 <code>companyx</code> 前缀），原非脱敏版已删除。</li>
+        <li>删除与 <code>tools/lowcode-generator-swagger2.html</code> 完全重复（MD5 一致）的副本 <code>textdocs/02-javaweb-lowcode-platform.html</code>。</li>
+        <li>删除与 <code>tools/json-converter-offline.html</code> 完全重复（MD5 一致）的副本 <code>textdocs/04-json-converter-offline.html</code>。</li>
+        <li>唯一文档 <code>textdocs/01-miniapp-regression-test-report.html</code> 已移入 <code>reports/miniapp-regression-test-report.html</code>，<code>textdocs/</code> 目录已移除。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- skilltools -->
+  <section id="skilltools">
+    <h2>skilltools <small>工具配置与第三方 Skill 资产（保持上游结构，便于整体同步）</small></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>路径</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td><code>mcp/mcp.json</code></td><td>本地 MCP server 配置（chrome-devtools：<code>npx -y chrome-devtools-mcp@latest --isolated</code>）</td></tr>
+          <tr><td><code>mcp/mcps/</code></td><td>5 个 MCP server 的生成元数据与工具清单：DevProjects / snail / snail-platform / snail-system / snail-test（含 solo_agent、browser_use 工具描述）</td></tr>
+          <tr><td><code>skills/</code></td><td>18 个第三方 Skill：accessibility-engineering、api-and-interface-design、backend-code-standards、browser-testing-with-devtools、ci-cd-and-automation、code-review-and-quality、debugging-and-error-recovery、documentation-and-adrs、frontend-code-standards、frontend-ui-engineering、git-workflow-and-versioning、mcp-builder、regression-testing、security-and-hardening、shipping-and-launch、test-driven-development、using-agent-skills、webapp-testing</td></tr>
+          <tr><td><code>skills/_licenses/</code></td><td>第三方 Skill 的许可文件（如 addyosmani-agent-skills-LICENSE）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 维护约定 -->
+  <section id="rules">
+    <h2>维护约定 <small>新增文件放哪里</small></h2>
+    <div class="card">
+      <ul class="rule-list">
+        <li><b>项目自身的架构 / 环境 / 开发指南</b> → <code>guides/</code>（Markdown）。</li>
+        <li><b>可跨项目复用的方法论、模板、脚本</b> → <code>skilldocs/</code> 对应分类目录，结构为 <code>SKILL.md</code> + <code>references/</code> + <code>assets/</code> 或 <code>scripts/</code>，并同步更新 <a href="skilldocs/README.md">skilldocs/README.md</a>。</li>
+        <li><b>项目专属的 Skill 实例</b> → <code>skilldocs/project-cases/</code>。</li>
+        <li><b>架构 / 模块 / 交付类文档（HTML、Word、PDF）</b> → <code>testdocs/architecture/</code>。</li>
+        <li><b>演练、回归、验收等报告</b> → <code>testdocs/reports/</code>，文件名建议以日期开头（<code>YYYY-MM-DD-</code>）。</li>
+        <li><b>离线单文件工具</b> → <code>testdocs/tools/</code>。</li>
+        <li><b>MCP 配置与第三方 Skill</b> → <code>skilltools/</code>，保持上游目录结构不拆分。</li>
+        <li>文档内引用一律使用相对路径；不写真实主机、口令、密钥、真实手机号等敏感信息（占位符或环境变量）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    docs 目录说明 · 由目录整理归档自动生成索引 · 更新于 2026-12-31 · 共 143 个文件
+  </footer>
+</div>
+
+<script>
+(function(){
+  var tree = document.getElementById('tree');
+
+  // 折叠 / 展开
+  tree.addEventListener('click', function(e){
+    var node = e.target.closest('.dir > .node');
+    if(!node) return;
+    if(e.target.tagName === 'A') return;
+    node.parentElement.classList.toggle('collapsed');
+  });
+
+  function setAll(collapse){
+    var dirs = tree.querySelectorAll('li.dir');
+    dirs.forEach(function(li, idx){
+      // 「折叠到二级」只折叠二级及更深的目录，保留 guides / skilldocs / skilltools / testdocs 展开
+      if(collapse){
+        var depth = 0, p = li.parentElement;
+        while(p && p !== tree){ if(p.tagName === 'UL') depth++; p = p.parentElement; }
+        if(depth >= 2) li.classList.add('collapsed'); else li.classList.remove('collapsed');
+      } else {
+        li.classList.remove('collapsed');
+      }
+    });
+  }
+  document.getElementById('expandAll').addEventListener('click', function(){ setAll(false); });
+  document.getElementById('collapseAll').addEventListener('click', function(){ setAll(true); });
+
+  // 默认折叠三级及更深目录，保持页面清爽
+  setAll(true);
+
+  // 关键词筛选（命中路径则展开其祖先）
+  var input = document.getElementById('filter');
+  var info = document.getElementById('filterInfo');
+  function filter(){
+    var q = input.value.trim().toLowerCase();
+    var items = tree.querySelectorAll('li.dir, li.file');
+    if(!q){
+      items.forEach(function(li){ li.classList.remove('hidden'); li.classList.remove('hit'); });
+      info.textContent = '';
+      setAll(true);
+      return;
+    }
+    var hits = 0;
+    // 先全部隐藏，再按文件节点匹配
+    tree.querySelectorAll('li.file').forEach(function(li){
+      // 匹配文件名 + 所有祖先目录名（支持按 skill 目录名筛选）
+      var text = li.querySelector('.node').textContent.toLowerCase();
+      var anc = li.parentElement ? li.parentElement.closest('li.dir') : null;
+      while(anc){
+        text += ' ' + anc.querySelector('.node').textContent.toLowerCase();
+        anc = anc.parentElement ? anc.parentElement.closest('li.dir') : null;
+      }
+      var ok = text.indexOf(q) !== -1;
+      li.classList.toggle('hidden', !ok);
+      li.classList.toggle('hit', ok);
+      if(ok){
+        hits++;
+        var p = li.parentElement;
+        while(p && p !== tree){
+          if(p.tagName === 'LI'){
+            p.classList.remove('hidden');
+            p.classList.remove('collapsed');
+          }
+          p = p.parentElement;
+        }
+      }
+    });
+    tree.querySelectorAll('li.dir').forEach(function(li){
+      var visible = li.querySelector('li.file:not(.hidden)');
+      li.classList.toggle('hidden', !visible);
+    });
+    info.textContent = '匹配 ' + hits + ' 个文件';
+  }
+  input.addEventListener('input', filter);
+})();
+</script>
+</body>
+</html>

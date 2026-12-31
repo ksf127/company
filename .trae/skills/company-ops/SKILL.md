@@ -10,7 +10,7 @@ description: company 微服务 + 微前端 Monorepo 的专属操作手册，覆�
 - 可运行服务全部在 `company-services/`：gateway、auth、system、order、user、demo01~demo10（共 15 个）。
 - 前端 `company-web/`：npm workspaces + Module Federation 2.0；`shell` 主应用、`apps/*/*` 微前端、`packages/build-config` 唯一 Vite 配置、`registry/remotes.json` 运行时应用清单、`tools/` 脚本。
 - 运维与配置模板在 `deploy/`：`nacos-config`（L0~L3 Config as Code + `publish.mjs`）、`docker-compose.yml`、`db/init`、`observability`、`docker`、`k8s`。
-- 文档：`docs/backend.md`、`docs/frontend.md`、`docs/system-module.md`、`docs/operations.md`。
+- 文档：`docs/guides/backend.md`、`docs/guides/frontend.md`、`docs/guides/system-module.md`、`docs/guides/operations.md`；总览见 `docs/index.html`。
 
 ## 端口与默认账号
 | 组件 | 地址 |

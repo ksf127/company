@@ -270,7 +270,8 @@ npm run dev -- admin   # 只启动 shell 与系统管理
 
 | 文档 | 内容 |
 | --- | --- |
-| [docs/backend.md](docs/backend.md) | 后端分层、模块职责、Nacos L0–L3、新增服务、架构守卫 |
-| [docs/frontend.md](docs/frontend.md) | 微前端模型、注册中心、SDK 与事件总线、新增应用、登录流程 |
-| [docs/system-module.md](docs/system-module.md) | 若依基础模块：数据模型、接口清单、默认数据与集成方式 |
-| [docs/operations.md](docs/operations.md) | 本地环境、配置发布、镜像构建、Helm 部署与发布流程 |
+| [docs/guides/backend.md](docs/guides/backend.md) | 后端分层、模块职责、Nacos L0–L3、新增服务、架构守卫 |
+| [docs/guides/frontend.md](docs/guides/frontend.md) | 微前端模型、注册中心、SDK 与事件总线、新增应用、登录流程 |
+| [docs/guides/system-module.md](docs/guides/system-module.md) | 若依基础模块：数据模型、接口清单、默认数据与集成方式 |
+| [docs/guides/operations.md](docs/guides/operations.md) | 本地环境、配置发布、镜像构建、Helm 部署与发布流程 |
+| [docs/index.html](docs/index.html) | docs 目录总览：文档分类、Skill 库、报告与工具索引 |

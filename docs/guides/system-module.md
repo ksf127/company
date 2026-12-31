@@ -8,7 +8,7 @@
 
 ## 1. 数据模型
 
-初始化脚本：[deploy/db/init/02-system_db.sql](../deploy/db/init/02-system_db.sql)
+初始化脚本：[deploy/db/init/02-system_db.sql](../../deploy/db/init/02-system_db.sql)
 
 | 表 | 说明 |
 | --- | --- |
