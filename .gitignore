@@ -26,3 +26,9 @@ Thumbs.db
 # 日志
 *.log
 logs/
+
+# 本地工具元数据（含本机 MCP 凭据）
+.trae/mcp.json
+
+# Module Federation 生成的类型产物
+**/@mf-types/
